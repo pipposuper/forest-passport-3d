@@ -32,6 +32,7 @@ h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC","Microsoft JhengHei",serif;lin
 .lb{position:absolute;left:0;top:0;min-height:0;padding:1px 7px;font-size:13px;font-weight:700;line-height:1.5;border-radius:5px;white-space:nowrap;pointer-events:auto;border-color:transparent;will-change:transform}
 .lb.got{background:var(--red);color:#fff}
 body.night .lb.got{color:#2b0d07}
+.ld{position:absolute;left:0;top:0;height:2px;background:var(--ink);transform-origin:0 50%;opacity:.75;z-index:-1}
 .lb.on{outline:3px solid var(--red)}
 .lb.dim{opacity:.25}
 #top{position:absolute;left:20px;top:18px;pointer-events:none}
@@ -80,14 +81,16 @@ body.night .acts #stamp{color:#2b0d07}
 .st.got{border:3px double var(--red);color:var(--red);font-weight:700;transform:rotate(var(--a))}
 .ft{padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.5}
 @media(max-width:1000px){#app{grid-template-columns:minmax(0,1fr) 270px}#card{width:290px}#top h1{font-size:26px}#top p{display:none}}
-@media(max-width:700px){
-#app{grid-template-columns:minmax(0,1fr);grid-template-rows:58% 42%}
+@media(max-width:700px){.lb{font-size:12px;padding:0 3px;line-height:15px;border-width:0;border-radius:3px}}
+@media(max-width:700px) and (orientation:landscape){#app{grid-template-columns:minmax(0,1fr) 225px}#top{left:12px;top:8px}#top h1{font-size:22px}#bar{left:8px;right:8px;bottom:8px;gap:6px}#bar button{padding:0 9px;font-size:14px}#card{position:fixed;left:auto;right:0;top:0;bottom:0;width:225px;max-height:none;border-radius:0;padding:14px 12px 0;z-index:2}.acts{position:sticky;bottom:0;background:var(--paper);padding:8px 0 12px}.acts button{padding:0 8px;white-space:nowrap;font-size:14px}.ft{display:none}.hd{padding:10px 12px}.seg.full button{font-size:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px) and (orientation:portrait){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:64% 36%}
 #book{border-left:0;border-top:1px solid var(--line)}
 #top{left:16px;top:10px}#top p{display:none}#top h1{font-size:24px}
 #bar{left:8px;right:8px;bottom:8px;gap:6px}#bar button{padding:0 9px;font-size:14px}
-#card{position:fixed;left:0;right:0;width:auto;top:58%;bottom:0;max-height:none;border-radius:0;border-width:1px 0 0;padding:14px 16px 0;z-index:2}
+#card{position:fixed;left:0;right:0;width:auto;top:64%;bottom:0;max-height:none;border-radius:0;border-width:1px 0 0;padding:14px 16px 0;z-index:2}
 .acts{position:sticky;bottom:0;background:var(--paper);padding:8px 0 12px}
-#card h2{font-size:26px}.hd{padding:10px 16px 8px;gap:8px}.cnt b{font-size:28px}.ft{display:none}.lb{font-size:13px;padding:0 4px}
+#card h2{font-size:26px}.hd{padding:10px 16px 8px;gap:8px}.cnt b{font-size:28px}.ft{display:none}
 }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -120,35 +123,35 @@ body.night .acts #stamp{color:#2b0d07}
 </div>
 
 <script>
-// q、r 為六角格座標；小數者不在格點上，位置由真實經緯度推開到不相撞為止。
+// q、r 由真實經緯度換算（每緯度 20 單位），只在會相撞時推開；輪廓用同一投影。
 // id, 名稱, 全名, 分區, 縣市, q, r, 島高用海拔(示意), 海拔文字, 官方頁, 電話, 集章處, 開放時間, 特色, 介紹, 提醒
 const RAW=[
-['taipingshan','太平山','太平山國家森林遊樂區','北部','宜蘭縣大同鄉',3.690,-3.661,2000,'約 2,000 公尺','Forest/RA?typ_id=0100001','太平山莊 03-9809806，中間服務站 0910-935132','中間服務站','平日 06:00–18:00，假日 04:00–18:00','蹦蹦車,翠峰湖,鳩之澤溫泉','1915 年開始伐木，後來成為台灣最大的林場，1983 年轉型為遊樂區，留下見晴鐵道與蹦蹦車。翠峰湖是台灣面積最大的高山湖泊。',''],
-['luodong','羅東林場','羅東林業文化園區','北部','宜蘭縣羅東鎮',4.990,-4.295,5,'5 公尺','Forestry/CP?typ_id=0100021','03-9544247','遊客中心、竹林車站','08:00–17:00','貯木池,竹林車站,森林鐵路','太平山木材下山後的集散地，日治時期羅東出張所與貯木池的舊址，2012 年登錄為文化景觀。',''],
-['neidong','內洞','內洞國家森林遊樂區','北部','新北市烏來區',4.910,-5.289,230,'230 公尺起','Forest/RA?typ_id=0200002','02-26617358','驗票處','平日 08:00–17:00，假日 07:00–17:00','內洞瀑布,蕨類,蛙鳴','舊稱「娃娃谷」，相傳因蛙鳴迴盪山谷得名。觀瀑步道短短數百公尺就能找到約 65 種蕨類。',''],
-['manyueyuan','滿月圓','滿月圓國家森林遊樂區','北部','新北市三峽區',4.163,-5.726,300,'300–1,700 公尺','Forest/RA?typ_id=0200001','02-26720004','遊客中心（週二休館時在售票處）','平日 08:00–17:00，假日 07:00–17:00','處女瀑布,滿月圓瀑布,12 月楓紅','因滿月圓山狀似滿月而得名，位在三峽大豹溪上游，瀑布、蕨類與低海拔楓紅都在步行距離內。','滿月圓瀑布步道後段往滿月小橋及瀑布頂施工封閉中。'],
-['dongyanshan','東眼山','東眼山國家森林遊樂區','北部','桃園市復興區',3.078,-5.620,1212,'山頂 1,212 公尺','Forest/RA?typ_id=0200003','03-3821506','遊客中心','平日 08:00–17:00，假日 07:00–17:00','柳杉林,生痕化石,集材遺跡','整齊的柳杉林裡藏著集材機、索道與台車，東眼山林道旁的化石區有千萬年歷史。',''],
-['lalashan','拉拉山','拉拉山國家森林遊樂區','北部','桃園市復興區',3.425,-4.540,1500,'','Forest/RA?typ_id=0200005','03-3912142','遊客中心','06:00–17:00','檜木巨木群,雲霧,台灣藍鵲','位在北橫上巴陵的霧林帶，完整保存千百年的檜木巨木群。「Balung」在泰雅族語有檜木或巨大倒木之意。',''],
-['guanwu','觀霧','觀霧國家森林遊樂區','北部','新竹縣五峰鄉、苗栗縣泰安鄉',2.139,-3.999,2000,'1,400–2,500 公尺','Forest/RA?typ_id=0200004','037-272917','遊客中心','08:00–17:00，遊客中心週二休館','霧社櫻,檜山巨木,聖稜線','春天的霧社山櫻花一樹雪白，檜山巨木群有五株壯碩紅檜，登上榛山可以看雪山山脈聖稜線。',''],
-['wuling','武陵','武陵國家森林遊樂區','中部','臺中市和平區、宜蘭縣大同鄉',2.502,-3.193,1800,'約 1,800 公尺','Forest/RA?typ_id=0300001','04-25901020','武陵山莊','24 小時開放，武陵山莊櫃台 08:00–17:00','桃山瀑布,櫻花,櫻花鉤吻鮭','步道盡頭是桃山瀑布，武陵吊橋下的七家灣溪住著國寶魚臺灣櫻花鉤吻鮭。','集滿章的免費入園優惠不適用武陵。'],
-['dongshi','東勢林場','東勢林業文化園區','中部','臺中市東勢區',0.000,-2.000,400,'400 公尺','Forestry/CP?typ_id=0300021','04-25774146','戳章在修理工廠，紀念票在山產店','週二至週日 06:00–18:00，7、8 月每日','大製材廠,貯木池,木雕','大雪山林業公司的製材廠舊址，1964 年落成，引進當時先進的美式機械製材，1973 年底停止營運。','戳章和紀念票在不同地點。'],
-['daxueshan','大雪山','大雪山國家森林遊樂區','中部','臺中市和平區',1.032,-3.052,2100,'2,000 公尺以上','Forest/RA?typ_id=0300003','04-25877901','遊客中心','06:30–17:00，遊客中心 08:00–17:00','雪山神木,天池,帝雉','1958 年開採的林場，如今是賞鳥重地，帝雉、藍腹鷴、山羌都常露臉。雪山神木高 50 公尺。',''],
-['baxianshan','八仙山','八仙山國家森林遊樂區','中部','臺中市和平區',1.000,-2.000,1000,'八仙山 2,366 公尺','Forest/RA?typ_id=0300002','04-25951214','遊客中心','06:30–17:00，遊客中心 08:00–17:00','谷關七雄之首,十文溪,竹林','昔日三大林場之一。山高約「八千」日尺，取諧音名為「八仙」，園內可循步道登上谷關七雄之首。','親水區每週四保養暫停。'],
-['hehuanshan','合歡山','合歡山國家森林遊樂區','中部','南投縣仁愛鄉、花蓮縣秀林鄉',2.000,-2.000,3200,'2,900–3,421 公尺','Forest/RA?typ_id=0300004','049-2802980','松雪樓','松雪樓 07:00–20:00','雪景,玉山杜鵑,三座百岳','1963 年成立，台灣第一座國家森林遊樂區。冬天賞雪、五月看玉山杜鵑，園區內有三座百岳。','合歡山莊遊客中心休館中，只開放販賣部。'],
-['aowanda','奧萬大','奧萬大國家森林遊樂區','中部','南投縣仁愛鄉',1,-1,1200,'1,100–2,600 公尺','Forest/RA?typ_id=0400001','049-2974511','遊客中心','08:00–17:00','楓香林,奧萬大吊橋,松林','大片原生楓香林每到秋冬轉紅。奧萬大吊橋長 180 公尺、高 90 公尺，可以眺望萬大南北溪交匯。','瀑布群步道已損壞，雙瀑與飛瀑無法前往。'],
-['aogu','鰲鼓濕地','鰲鼓濕地森林園區','南部','嘉義縣東石鄉',-2,0,0,'','Forest/FP?typ_id=05001','05-3601801','鰲鼓濕地生態展示館','09:00–16:30，展示館週一休館','候鳥,水塘濕地,自行車道','台糖填海造陸的農場因地層下陷而荒廢，積水的魚塭與農地反而成了候鳥與留鳥的棲地。',''],
-['chiayi','嘉義','嘉義林業文化園區','南部','嘉義市東區',-2,1,30,'30 公尺','Forestry/CP?typ_id=0900021','嘉義車庫園區 05-2779843','嘉義車庫園區（林森西路 2 號）','森林之歌全日開放，檜意森活村 10:00–18:00','檜意森活村,杉池舊事,木材街','阿里山木材下山的終點。當年的「杉池」是東南亞最大的儲木池，嘉義因此被稱為「木材都市」。','集章處請先電話確認：護照頁寫嘉義車庫園區，2025-06-26 公告則是檜意森活村遊客服務中心 T19（05-2761601）。'],
-['alishan','阿里山','阿里山國家森林遊樂區','南部','嘉義縣阿里山鄉',-0.764,0.541,2216,'2,200–2,700 公尺','Forest/RA?typ_id=0500001','白天 05-2679917，夜間 05-2679715','遊客中心','全年 24 小時開放','森林小火車,香林神木,祝山日出','搭小火車看祝山日出，走巨木群步道找高 45 公尺的香林神木，姊妹潭與春櫻也是必看。',''],
-['tengzhi','藤枝','藤枝國家森林遊樂區','南部','高雄市桃源區',-1.874,2.564,1600,'1,500–1,804 公尺','Forest/RA?typ_id=0600001','07-6893118','林後四林平地森林園區遊客中心','休園中','柳杉林,瞭望台,黃山雀','過去是布農族的生活區域，日治時期設為京都大學實驗林，有台灣少見的日本扁柏與大片柳杉。','休園中。集章與紀念票改在林後四林的遊客中心。'],
-['linhousilin','林後四林','林後四林平地森林園區','南部','屏東縣潮州鎮',-3,4,20,'','Forest/FP?typ_id=06001','08-7813529','遊客中心','遊客中心 08:00–17:00','平地造林,二峰圳,遠望大武山','全台三處平地森林園區之一，在屏東平原上把造林、綠建築與環境教育放在一起。','這裡也能蓋藤枝的章。'],
-['shuangliu','雙流','雙流國家森林遊樂區','南部','屏東縣獅子鄉',-3,5,250,'帽子山約 700 公尺','Forest/RA?typ_id=0600003','08-8701393','遊客中心','08:00–17:00','雙流瀑布,帽子山,黃裳鳳蝶','達仁溪與內文溪在此匯流，所以叫「雙流」。林間有超過 196 種蝴蝶，白榕步道留有排灣族龜甲屋遺址。',''],
-['kenting','墾丁','墾丁國家森林遊樂區','南部','屏東縣恆春鎮',-4,6,200,'0–300 公尺','Forest/RA?typ_id=0600002','08-8861211','遊客中心','08:00–17:00','高位珊瑚礁,銀龍洞,銀葉樹板根','1906 年成立的恆春熱帶植物園，走在高位珊瑚礁森林裡，有一線天、鐘乳石洞與板根巨樹。',''],
-['chinan','池南','池南國家森林遊樂區','東部','花蓮縣壽豐鄉',2,-1,220,'約 220 公尺','Forest/RA?typ_id=0800002','03-8641594 分機 13','遊客中心','08:00–17:00，除夕休園','蒸汽火車頭,鯉魚潭,林業陳列館','哈崙林業鐵道的起點，全長曾近 50 公里。火車頭、集材機與老照片保存在鯉魚潭畔。',''],
-['lintianshan','林田山','林田山林業文化園區','東部','花蓮縣鳳林鎮',1,0,163,'163 公尺','Forestry/CP?typ_id=0800021','03-8751703','森樂館','展館週二至週日 09:00–16:00','伐木聚落,加藤火車頭,小上海','舊稱摩里沙卡，台灣保存最完整的伐木基地，1960 年代全盛時期有「小上海」之稱。',''],
-['danongdafu','大農大富','大農大富平地森林園區','東部','花蓮縣光復鄉',2,0,130,'','Forest/FP?typ_id=08001','03-8700870','遊客服務中心','週二至週日 08:00–17:00','花東縱谷,百萬株平地林,七彩釣竿橋','位在中央山脈與海岸山脈之間，1,250 公頃的土地種了近 20 種、逾百萬株樹。','遊客中心週一休館，寒暑假與國定假日除外。'],
-['fuyuan','富源','富源國家森林遊樂區','東部','花蓮縣瑞穗鄉',1,1,250,'','Forest/RA?typ_id=0800001','03-8812377','售票口','08:00–17:00','蝴蝶谷,樟樹林,龍吟瀑布','有「蝴蝶谷」之稱，3 到 8 月最適合賞蝶，3 到 6 月與 10 到 12 月則有螢火蟲輪番登場。','集滿章的免費入園優惠不適用富源。'],
-['xiangyang','向陽','向陽國家森林遊樂區','東部','臺東縣海端鄉',-0.261,1.311,2320,'2,320 公尺','Forest/RA?typ_id=0700002','0912-103376','管理站','休園中','二葉松林,帝雉,嘉明湖山友','南橫公路 154K 旁的小園區，二葉松與紅檜造林整齊優美，常遇見往嘉明湖的山友。','因工程規劃休園中，沒有停車、廁所與保險服務。前往集章前請先致電管理站。'],
-['zhiben','知本','知本國家森林遊樂區','東部','臺東縣卑南鄉',-1.314,3.219,110,'110–650 公尺','Forest/RA?typ_id=0700001','089-510961','遊客中心','07:30–17:00，7、8 月到 18:00','百草園,森林浴,賣店觀景窗','溫暖濕潤的低海拔森林，有四條健行步道。賣店裝了 6 公尺寬的觀景窗，坐著就能看山景與瀑布。','榕蔭步道因風災損壞暫停開放。']
+['taipingshan','太平山','太平山國家森林遊樂區','北部','宜蘭縣大同鄉',4.913,-5.144,2000,'約 2,000 公尺','Forest/RA?typ_id=0100001','太平山莊 03-9809806，中間服務站 0910-935132','中間服務站','平日 06:00–18:00，假日 04:00–18:00','蹦蹦車,翠峰湖,鳩之澤溫泉','1915 年開始伐木，後來成為台灣最大的林場，1983 年轉型為遊樂區，留下見晴鐵道與蹦蹦車。翠峰湖是台灣面積最大的高山湖泊。',''],
+['luodong','羅東林場','羅東林業文化園區','北部','宜蘭縣羅東鎮',6.726,-6.172,5,'5 公尺','Forestry/CP?typ_id=0100021','03-9544247','遊客中心、竹林車站','08:00–17:00','貯木池,竹林車站,森林鐵路','太平山木材下山後的集散地，日治時期羅東出張所與貯木池的舊址，2012 年登錄為文化景觀。',''],
+['neidong','內洞','內洞國家森林遊樂區','北部','新北市烏來區',6.652,-7.157,230,'230 公尺起','Forest/RA?typ_id=0200002','02-26617358','驗票處','平日 08:00–17:00，假日 07:00–17:00','內洞瀑布,蕨類,蛙鳴','舊稱「娃娃谷」，相傳因蛙鳴迴盪山谷得名。觀瀑步道短短數百公尺就能找到約 65 種蕨類。',''],
+['manyueyuan','滿月圓','滿月圓國家森林遊樂區','北部','新北市三峽區',5.698,-7.284,300,'300–1,700 公尺','Forest/RA?typ_id=0200001','02-26720004','遊客中心（週二休館時在售票處）','平日 08:00–17:00，假日 07:00–17:00','處女瀑布,滿月圓瀑布,12 月楓紅','因滿月圓山狀似滿月而得名，位在三峽大豹溪上游，瀑布、蕨類與低海拔楓紅都在步行距離內。','滿月圓瀑布步道後段往滿月小橋及瀑布頂施工封閉中。'],
+['dongyanshan','東眼山','東眼山國家森林遊樂區','北部','桃園市復興區',4.593,-7.097,1212,'山頂 1,212 公尺','Forest/RA?typ_id=0200003','03-3821506','遊客中心','平日 08:00–17:00，假日 07:00–17:00','柳杉林,生痕化石,集材遺跡','整齊的柳杉林裡藏著集材機、索道與台車，東眼山林道旁的化石區有千萬年歷史。',''],
+['lalashan','拉拉山','拉拉山國家森林遊樂區','北部','桃園市復興區',4.856,-6.139,1500,'','Forest/RA?typ_id=0200005','03-3912142','遊客中心','06:00–17:00','檜木巨木群,雲霧,台灣藍鵲','位在北橫上巴陵的霧林帶，完整保存千百年的檜木巨木群。「Balung」在泰雅族語有檜木或巨大倒木之意。',''],
+['guanwu','觀霧','觀霧國家森林遊樂區','北部','新竹縣五峰鄉、苗栗縣泰安鄉',3.051,-5.168,2000,'1,400–2,500 公尺','Forest/RA?typ_id=0200004','037-272917','遊客中心','08:00–17:00，遊客中心週二休館','霧社櫻,檜山巨木,聖稜線','春天的霧社山櫻花一樹雪白，檜山巨木群有五株壯碩紅檜，登上榛山可以看雪山山脈聖稜線。',''],
+['wuling','武陵','武陵國家森林遊樂區','中部','臺中市和平區、宜蘭縣大同鄉',3.650,-4.494,1800,'約 1,800 公尺','Forest/RA?typ_id=0300001','04-25901020','武陵山莊','24 小時開放，武陵山莊櫃台 08:00–17:00','桃山瀑布,櫻花,櫻花鉤吻鮭','步道盡頭是桃山瀑布，武陵吊橋下的七家灣溪住著國寶魚臺灣櫻花鉤吻鮭。','集滿章的免費入園優惠不適用武陵。'],
+['dongshi','東勢林場','東勢林業文化園區','中部','臺中市東勢區',0.711,-3.661,400,'400 公尺','Forestry/CP?typ_id=0300021','04-25774146','戳章在修理工廠，紀念票在山產店','週二至週日 06:00–18:00，7、8 月每日','大製材廠,貯木池,木雕','大雪山林業公司的製材廠舊址，1964 年落成，引進當時先進的美式機械製材，1973 年底停止營運。','戳章和紀念票在不同地點。'],
+['daxueshan','大雪山','大雪山國家森林遊樂區','中部','臺中市和平區',1.870,-4.038,2100,'2,000 公尺以上','Forest/RA?typ_id=0300003','04-25877901','遊客中心','06:30–17:00，遊客中心 08:00–17:00','雪山神木,天池,帝雉','1958 年開採的林場，如今是賞鳥重地，帝雉、藍腹鷴、山羌都常露臉。雪山神木高 50 公尺。',''],
+['baxianshan','八仙山','八仙山國家森林遊樂區','中部','臺中市和平區',1.699,-2.939,1000,'八仙山 2,366 公尺','Forest/RA?typ_id=0300002','04-25951214','遊客中心','06:30–17:00，遊客中心 08:00–17:00','谷關七雄之首,十文溪,竹林','昔日三大林場之一。山高約「八千」日尺，取諧音名為「八仙」，園內可循步道登上谷關七雄之首。','親水區每週四保養暫停。'],
+['hehuanshan','合歡山','合歡山國家森林遊樂區','中部','南投縣仁愛鄉、花蓮縣秀林鄉',2.836,-3.035,3200,'2,900–3,421 公尺','Forest/RA?typ_id=0300004','049-2802980','松雪樓','松雪樓 07:00–20:00','雪景,玉山杜鵑,三座百岳','1963 年成立，台灣第一座國家森林遊樂區。冬天賞雪、五月看玉山杜鵑，園區內有三座百岳。','合歡山莊遊客中心休館中，只開放販賣部。'],
+['aowanda','奧萬大','奧萬大國家森林遊樂區','中部','南投縣仁愛鄉',1.779,-1.957,1200,'1,100–2,600 公尺','Forest/RA?typ_id=0400001','049-2974511','遊客中心','08:00–17:00','楓香林,奧萬大吊橋,松林','大片原生楓香林每到秋冬轉紅。奧萬大吊橋長 180 公尺、高 90 公尺，可以眺望萬大南北溪交匯。','瀑布群步道已損壞，雙瀑與飛瀑無法前往。'],
+['aogu','鰲鼓濕地','鰲鼓濕地森林園區','南部','嘉義縣東石鄉',-4.062,0.526,0,'','Forest/FP?typ_id=05001','05-3601801','鰲鼓濕地生態展示館','09:00–16:30，展示館週一休館','候鳥,水塘濕地,自行車道','台糖填海造陸的農場因地層下陷而荒廢，積水的魚塭與農地反而成了候鳥與留鳥的棲地。',''],
+['chiayi','嘉義','嘉義林業文化園區','南部','嘉義市東區',-2.796,0.648,30,'30 公尺','Forestry/CP?typ_id=0900021','嘉義車庫園區 05-2779843','嘉義車庫園區（林森西路 2 號）','森林之歌全日開放，檜意森活村 10:00–18:00','檜意森活村,杉池舊事,木材街','阿里山木材下山的終點。當年的「杉池」是東南亞最大的儲木池，嘉義因此被稱為「木材都市」。','集章處請先電話確認：護照頁寫嘉義車庫園區，2025-06-26 公告則是檜意森活村遊客服務中心 T19（05-2761601）。'],
+['alishan','阿里山','阿里山國家森林遊樂區','南部','嘉義縣阿里山鄉',-1.158,0.529,2216,'2,200–2,700 公尺','Forest/RA?typ_id=0500001','白天 05-2679917，夜間 05-2679715','遊客中心','全年 24 小時開放','森林小火車,香林神木,祝山日出','搭小火車看祝山日出，走巨木群步道找高 45 公尺的香林神木，姊妹潭與春櫻也是必看。',''],
+['tengzhi','藤枝','藤枝國家森林遊樂區','南部','高雄市桃源區',-2.890,3.703,1600,'1,500–1,804 公尺','Forest/RA?typ_id=0600001','07-6893118','林後四林平地森林園區遊客中心','休園中','柳杉林,瞭望台,黃山雀','過去是布農族的生活區域，日治時期設為京都大學實驗林，有台灣少見的日本扁柏與大片柳杉。','休園中。集章與紀念票改在林後四林的遊客中心。'],
+['linhousilin','林後四林','林後四林平地森林園區','南部','屏東縣潮州鎮',-4.876,6.048,20,'','Forest/FP?typ_id=06001','08-7813529','遊客中心','遊客中心 08:00–17:00','平地造林,二峰圳,遠望大武山','全台三處平地森林園區之一，在屏東平原上把造林、綠建築與環境教育放在一起。','這裡也能蓋藤枝的章。'],
+['shuangliu','雙流','雙流國家森林遊樂區','南部','屏東縣獅子鄉',-4.861,7.874,250,'帽子山約 700 公尺','Forest/RA?typ_id=0600003','08-8701393','遊客中心','08:00–17:00','雙流瀑布,帽子山,黃裳鳳蝶','達仁溪與內文溪在此匯流，所以叫「雙流」。林間有超過 196 種蝴蝶，白榕步道留有排灣族龜甲屋遺址。',''],
+['kenting','墾丁','墾丁國家森林遊樂區','南部','屏東縣恆春鎮',-5.528,9.351,200,'0–300 公尺','Forest/RA?typ_id=0600002','08-8861211','遊客中心','08:00–17:00','高位珊瑚礁,銀龍洞,銀葉樹板根','1906 年成立的恆春熱帶植物園，走在高位珊瑚礁森林裡，有一線天、鐘乳石洞與板根巨樹。',''],
+['chinan','池南','池南國家森林遊樂區','東部','花蓮縣壽豐鄉',3.278,-1.950,220,'約 220 公尺','Forest/RA?typ_id=0800002','03-8641594 分機 13','遊客中心','08:00–17:00，除夕休園','蒸汽火車頭,鯉魚潭,林業陳列館','哈崙林業鐵道的起點，全長曾近 50 公里。火車頭、集材機與老照片保存在鯉魚潭畔。',''],
+['lintianshan','林田山','林田山林業文化園區','東部','花蓮縣鳳林鎮',2.233,-0.947,163,'163 公尺','Forestry/CP?typ_id=0800021','03-8751703','森樂館','展館週二至週日 09:00–16:00','伐木聚落,加藤火車頭,小上海','舊稱摩里沙卡，台灣保存最完整的伐木基地，1960 年代全盛時期有「小上海」之稱。',''],
+['danongdafu','大農大富','大農大富平地森林園區','東部','花蓮縣光復鄉',2.210,0.089,130,'','Forest/FP?typ_id=08001','03-8700870','遊客服務中心','週二至週日 08:00–17:00','花東縱谷,百萬株平地林,七彩釣竿橋','位在中央山脈與海岸山脈之間，1,250 公頃的土地種了近 20 種、逾百萬株樹。','遊客中心週一休館，寒暑假與國定假日除外。'],
+['fuyuan','富源','富源國家森林遊樂區','東部','花蓮縣瑞穗鄉',1.087,0.329,250,'','Forest/RA?typ_id=0800001','03-8812377','售票口','08:00–17:00','蝴蝶谷,樟樹林,龍吟瀑布','有「蝴蝶谷」之稱，3 到 8 月最適合賞蝶，3 到 6 月與 10 到 12 月則有螢火蟲輪番登場。','集滿章的免費入園優惠不適用富源。'],
+['xiangyang','向陽','向陽國家森林遊樂區','東部','臺東縣海端鄉',-0.864,1.998,2320,'2,320 公尺','Forest/RA?typ_id=0700002','0912-103376','管理站','休園中','二葉松林,帝雉,嘉明湖山友','南橫公路 154K 旁的小園區，二葉松與紅檜造林整齊優美，常遇見往嘉明湖的山友。','因工程規劃休園中，沒有停車、廁所與保險服務。前往集章前請先致電管理站。'],
+['zhiben','知本','知本國家森林遊樂區','東部','臺東縣卑南鄉',-2.641,5.200,110,'110–650 公尺','Forest/RA?typ_id=0700001','089-510961','遊客中心','07:30–17:00，7、8 月到 18:00','百草園,森林浴,賣店觀景窗','溫暖濕潤的低海拔森林，有四條健行步道。賣店裝了 6 公尺寬的觀景窗，坐著就能看山景與瀑布。','榕蔭步道因風災損壞暫停開放。']
 ];
 const KEY='id nm full reg city q r h elev url tel at hrs hl txt tip'.split(' ');
 const ISL=RAW.map(a=>{const o=Object.fromEntries(KEY.map((k,i)=>[k,a[i]]));o.hl=o.hl.split(',');o.closed=o.hrs==='休園中';return o});
@@ -233,23 +236,23 @@ function build(){
   const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
   R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-  const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.5,400);
-  const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.36;ctl.minDistance=7;ctl.maxDistance=130;
-  S.fog=new THREE.Fog('#d5eef0',95,210);
+  const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,1,1600);
+  const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.36;ctl.minDistance=12;ctl.maxDistance=420;
+  S.fog=new THREE.Fog('#d5eef0',330,720);
   const sky={a:{value:new THREE.Color()},b:{value:new THREE.Color()}};
-  S.add(new THREE.Mesh(new THREE.SphereGeometry(190,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:sky,
+  S.add(new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:sky,
     vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform vec3 a,b;varying vec3 p;void main(){gl_FragColor=vec4(mix(b,a,pow(clamp(normalize(p).y,0.,1.),.6)),1.);\n#include <colorspace_fragment>\n}'})));
   const hemi=new THREE.HemisphereLight('#ffffff','#5f8f78',1.8),sun=new THREE.DirectionalLight('#fff',2.6);
   sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
-  Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:110});S.add(hemi,sun,sun.target);
+  Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:200});S.add(hemi,sun,sun.target);
   const seaM=new THREE.MeshStandardMaterial({roughness:.55});
-  const sea=new THREE.Mesh(new THREE.CircleGeometry(185,64),seaM);sea.rotation.x=-Math.PI/2;sea.receiveShadow=true;S.add(sea);
+  const sea=new THREE.Mesh(new THREE.CircleGeometry(680,64),seaM);sea.rotation.x=-Math.PI/2;sea.receiveShadow=true;S.add(sea);
 
   // 淺海台灣輪廓，與島嶼同一投影
-  const reef=[],K=12.6,OUT=[[25.3,121.54],[25.01,122],[24.75,121.8],[24.58,121.87],[23.98,121.62],[23.47,121.5],[23.1,121.38],[22.75,121.17],[22.35,120.9],[21.9,120.86],[21.92,120.73],[22.26,120.65],[22.5,120.4],[22.62,120.26],[23,120.15],[23.15,120.05],[23.46,120.13],[23.8,120.17],[24.08,120.38],[24.27,120.5],[24.65,120.75],[24.85,120.91],[25.1,121.13]];
-  [[1.34,.16,.02],[1.2,.26,.04]].forEach(([k,o,y])=>{
-    const c=new THREE.CatmullRomCurve3(OUT.map(([a,b])=>new THREE.Vector3(((b-121)*.917*K)*k+.4,(a-23.6)*K*(1+(k-1)*.45)-1,0)),true,'centripetal');
+  const reef=[],K=20,OUT=[[25.3,121.54],[25.01,122],[24.75,121.8],[24.58,121.87],[23.98,121.62],[23.47,121.5],[23.1,121.38],[22.75,121.17],[22.35,120.9],[21.9,120.86],[21.92,120.73],[22.26,120.65],[22.5,120.4],[22.62,120.26],[23,120.15],[23.15,120.05],[23.46,120.13],[23.8,120.17],[24.08,120.38],[24.27,120.5],[24.65,120.75],[24.85,120.91],[25.1,121.13]];
+  [[1.07,.2,.02],[1,.42,.04]].forEach(([k,o,y])=>{
+    const c=new THREE.CatmullRomCurve3(OUT.map(([a,b])=>new THREE.Vector3((b-121)*.917*K*k,(a-23.6)*K*(1+(k-1)*.5),0)),true,'centripetal');
     const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(c.getPoints(160).map(p=>new THREE.Vector2(p.x,p.y)))),new THREE.MeshBasicMaterial({color:'#b9efe0',transparent:true,opacity:o,depthWrite:false}));
     m.rotation.x=-Math.PI/2;m.position.y=y;S.add(m);reef.push(m.material)});
 
@@ -354,19 +357,20 @@ function build(){
   const halo=new THREE.Mesh(new THREE.TorusGeometry(HEX*.97,.07,6,6),new THREE.MeshBasicMaterial({color:'#e2432c'}));halo.rotation.set(-Math.PI/2,0,Math.PI/2);halo.visible=false;S.add(halo);
 
   /* 標籤 */
-  const tags=ISL.map(o=>{const b=document.createElement('button');b.className='lb';b.dataset.id=o.id;b.textContent=o.nm;b.onclick=()=>pick(o.id);b.tabIndex=-1;$('#labels').append(b);return{b,v:new THREE.Vector3(pos[o.id].x,o.topY,pos[o.id].z)}});
+  const tags=ISL.map(o=>{const b=document.createElement('button');b.className='lb';b.dataset.id=o.id;b.textContent=o.nm;b.onclick=()=>pick(o.id);b.tabIndex=-1;const l=document.createElement('i');l.className='ld';$('#labels').append(l,b);return{b,l,v:new THREE.Vector3(pos[o.id].x,o.topY,pos[o.id].z)}});
 
   /* 鏡頭 */
   let W=1,H=1,fly=null;
   function overview(){ // 反覆投影，把所有島收進標題與按鈕之間
-    const c=cam.clone(),T=new THREE.Vector3(1.5,0,1.6),dir=new THREE.Vector3(0,.86,.52).normalize(),u=new THREE.Vector3();let D=60;
+    const c=cam.clone(),T=new THREE.Vector3(1.5,0,1.6),dir=new THREE.Vector3(0,.9,.44).normalize(),u=new THREE.Vector3();let D=150;
     const x0=-1+40/W,x1=1-40/W,y1=1-(W>620?60:110)/H,y0=-1+(W>620?110:150)/H;
-    for(let i=0;i<14;i++){
+    for(let i=0;i<24;i++){
       c.position.copy(T).addScaledVector(dir,D);c.lookAt(T);c.updateMatrixWorld();
       let a=9,b=-9,d=9,e=-9;
       for(const o of ISL)for(const[dx,y,dz]of[[-2.1,0,0],[2.1,0,0],[0,0,2.2],[0,o.topY,0]]){u.set(pos[o.id].x+dx,y,pos[o.id].z+dz).project(c);a=Math.min(a,u.x);b=Math.max(b,u.x);d=Math.min(d,u.y);e=Math.max(e,u.y)}
+      u.set(9.9,0,-34.5).project(c);e=Math.max(e,u.y);
       const h=D*Math.tan(cam.fov*Math.PI/360);
-      T.x+=((a+b)/2-(x0+x1)/2)*h*W/H;T.z-=((d+e)/2-(y0+y1)/2)*h/.86;
+      T.x+=((a+b)/2-(x0+x1)/2)*h*W/H;T.z-=((d+e)/2-(y0+y1)/2)*h/.9;
       D*=1+(Math.max((b-a)/(x1-x0),(e-d)/(y1-y0))-1)*.8}
     return{p:T.clone().addScaledVector(dir,D),t:T}}
   function go(p,t){if(calm){cam.position.copy(p);ctl.target.copy(t);fly=null}else fly={p0:cam.position.clone(),t0:ctl.target.clone(),p,t,k:0}}
@@ -377,7 +381,7 @@ function build(){
     if(wide)t.x-=1.6;
     // 南側鄰島較高時把鏡頭抬高，避免擋住
     const up=Math.max(0,...ISL.map(o=>{const a=pos[o.id];return a.z>P.z+.5&&a.z<P.z+8&&Math.abs(a.x-P.x)<4.2?a.y-P.y:0}));
-    go(t.clone().add(new THREE.Vector3(.8,(wide?6.4:9)+up*1.9,(wide?10:12)-up*2)),t)}
+    go(t.clone().add(new THREE.Vector3(.8,(wide?6.4:9)+up*1.9,(wide?10:12)-up*2).multiplyScalar(1.7)),t)}
   function size(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(!sel){const v=overview();cam.position.copy(v.p);ctl.target.copy(v.t)}}
   document.fonts?.ready.then(()=>tags.forEach(t=>t.w=0));
   const ro=new ResizeObserver(size);ro.observe(stage);size();
@@ -392,25 +396,30 @@ function build(){
   /* 時段 */
   let cur=null,goal=null;const foam=new THREE.Color('#b9efe0');
   const parse=k=>{const t=TIMES[k];return{top:new THREE.Color(t.top),hor:new THREE.Color(t.hor),sea:new THREE.Color(t.sea),sun:new THREE.Color(t.sun),pos:new THREE.Vector3(...t.pos),si:t.si,hi:t.hi,glow:t.glow}};
-  function apply(){sky.a.value.copy(cur.top);sky.b.value.copy(cur.hor);S.fog.color.copy(cur.hor);seaM.color.copy(cur.sea);for(const m of reef)m.color.copy(cur.sea).lerp(foam,cur.hi/3);sun.color.copy(cur.sun);sun.position.copy(cur.pos).add(sun.target.position);sun.intensity=cur.si;hemi.intensity=cur.hi;glowM.emissiveIntensity=cur.glow*2.2;R.shadowMap.needsUpdate=true}
+  function apply(){sky.a.value.copy(cur.top);sky.b.value.copy(cur.hor);S.fog.color.copy(cur.hor);seaM.color.copy(cur.sea);for(const m of reef)m.color.copy(cur.sea).lerp(foam,cur.hi/3);sun.color.copy(cur.sun);sun.position.copy(cur.pos).multiplyScalar(2).add(sun.target.position);sun.intensity=cur.si;hemi.intensity=cur.hi;glowM.emissiveIntensity=cur.glow*2.2;R.shadowMap.needsUpdate=true}
   function time(k){goal=parse(k);if(!cur||calm){cur=parse(k);goal=null;apply()}}
-  sun.target.position.set(1.5,0,1.6);time(tod);
+  sun.target.position.set(0,0,3);time(tod);
 
+  const SPOTS=[[0,0,0],[1,14,0],[-1,14,0],[0,-20,0],[1,-8,0],[-1,-8,0],[1,30,0],[-1,30,0],[0,38,0],[1,-26,0],[-1,-26,0],[0,-40,0],[1,4,30],[-1,4,-30],[1,24,34],[-1,24,-34],[1,-18,34],[-1,-18,-34],[1,6,64],[-1,6,-64]],u3=new THREE.Vector3();
   const v=new THREE.Vector3();let last=performance.now(),tt=0;
   function frame(now){
-    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const real=Math.min(.7,(now-last)/1000),dt=Math.min(.05,real);last=now;
     if(!calm){tt+=dt;fallTex.offset.y=tt*.7%1}
     for(const o of walkers){const a=o.a+tt*o.s;o.w.position.set(o.p.x+Math.cos(a)*1.5,o.p.y+Math.abs(Math.sin(tt*5+o.a))*.03*(calm?0:1),o.p.z+Math.sin(a)*1.5);o.w.rotation.y=-a+(o.s>0?0:Math.PI)}
-    if(goal){const k=1-Math.exp(-dt*4);for(const c of['top','hor','sea','sun','pos'])cur[c].lerp(goal[c],k);for(const c of['si','hi','glow'])cur[c]+=(goal[c]-cur[c])*k;if(cur.pos.distanceTo(goal.pos)<.05&&Math.abs(cur.glow-goal.glow)<.01){cur=goal;goal=null}apply()}
-    if(fly){fly.k=Math.min(1,fly.k+dt/1.3);const e=fly.k<.5?4*fly.k**3:1-((2-2*fly.k)**3)/2;cam.position.lerpVectors(fly.p0,fly.p,e);ctl.target.lerpVectors(fly.t0,fly.t,e);if(fly.k===1)fly=null}
+    if(goal){const k=1-Math.exp(-real*4);for(const c of['top','hor','sea','sun','pos'])cur[c].lerp(goal[c],k);for(const c of['si','hi','glow'])cur[c]+=(goal[c]-cur[c])*k;if(cur.pos.distanceTo(goal.pos)<.05&&Math.abs(cur.glow-goal.glow)<.01){cur=goal;goal=null}apply()}
+    if(fly){fly.k=Math.min(1,fly.k+real/1.3);const e=fly.k<.5?4*fly.k**3:1-((2-2*fly.k)**3)/2;cam.position.lerpVectors(fly.p0,fly.p,e);ctl.target.lerpVectors(fly.t0,fly.t,e);if(fly.k===1)fly=null}
     ctl.update();cam.updateMatrixWorld();
     // 標籤避讓：選中的優先，其次離鏡頭近的；放不下的先隱藏，放大後會出現
     for(const t of tags){v.copy(t.v).project(cam);t.x=(v.x+1)*W/2;t.y=(1-v.y)*H/2;t.z=v.z;t.w=t.w||t.b.offsetWidth;t.off=v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05}
-    const used=[];
+    const used=[],tiny=W<620;
     for(const t of [...tags].sort((a,b)=>(b.b.dataset.id===sel)-(a.b.dataset.id===sel)||a.z-b.z)){
-      const clash=t.off||used.some(u=>Math.abs(u.x-t.x)<(u.w+t.w)/2-4&&Math.abs(u.y-t.y)<19);
-      t.b.style.visibility=clash?'hidden':'visible';if(clash)continue;used.push(t);
-      t.b.style.transform=`translate(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px) translate(-50%,-100%)`}
+      const bh=tiny?16:21,spot=t.off?null:SPOTS.map(d=>[t.x+d[0]*(t.w/2+(tiny?7:12))+d[2],t.y+d[1]*(tiny?.75:1)]).find(c=>c[0]-t.w/2>0&&c[0]+t.w/2<W&&c[1]>bh&&!used.some(u=>Math.abs(u[0]-c[0])<(u[2]+t.w)/2+1&&Math.abs(u[1]-c[1])<bh));
+      t.b.style.visibility=spot?'visible':'hidden';if(!spot){t.l.style.visibility='hidden';continue}used.push([spot[0],spot[1],t.w]);
+      t.b.style.transform=`translate(${spot[0].toFixed(1)}px,${spot[1].toFixed(1)}px) translate(-50%,-100%)`;
+      // 標籤離開原位時，畫引線指回自己的島
+      u3.copy(pos[t.b.dataset.id]).project(cam);const ix=(u3.x+1)*W/2,iy=(1-u3.y)*H/2,sx=Math.max(spot[0]-t.w/2,Math.min(spot[0]+t.w/2,ix)),sy=Math.max(spot[1]-bh+2,Math.min(spot[1],iy)),len=Math.hypot(ix-sx,iy-sy);
+      const moved=Math.hypot(spot[0]-t.x,spot[1]-t.y)>4;t.l.style.visibility=moved?'visible':'hidden';
+      if(moved){t.l.style.width=len.toFixed(1)+'px';t.l.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${Math.atan2(iy-sy,ix-sx).toFixed(3)}rad)`}}
     R.render(S,cam)}
   R.setAnimationLoop(frame);
   return{focus,time,stats:()=>R.info.render,count:picks.length};
