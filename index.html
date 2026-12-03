@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>森林護照 26 島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE  日常、旅行，安靜但有玩心
+   IDEA   一本攤開的集章護照：左邊是立體台灣，右邊是可以蓋章的內頁
+   PICTURE 26 根六角島柱排成台灣，柱高依海拔，每島一個自己的地標
+   COLOUR 海水青綠為底、墨綠字、白紙面板，印泥紅只給戳章與主要動作
+   TYPE   LXGW WenKai TC 標題 + Noto Sans TC 內文
+   LAYOUT 桌機：場景滿版、右側 340px 護照；手機：場景在上、護照在下 */
+:root{color-scheme:light;--ink:#123a33;--mute:#4d6a63;--paper:#fff;--tint:#e4f1ec;--line:#c3d9d2;--red:#c8321f;--sea:#3f9fa0}
+body.night{color-scheme:dark;--ink:#e6f3ee;--mute:#a3c0b8;--paper:#12302f;--tint:#1c4341;--line:#2f5b57;--red:#ff8a72;--sea:#0b2730}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 14px}
+button:hover{background:var(--tint)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC","Microsoft JhengHei",serif;line-height:1.1;margin:0;text-wrap:balance}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+#stage{position:relative;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top,#bar,#card{z-index:1}#msg{z-index:3}
+#labels{isolation:isolate;z-index:0;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;min-height:0;padding:1px 7px;font-size:13px;font-weight:700;line-height:1.5;border-radius:5px;white-space:nowrap;pointer-events:auto;border-color:transparent;will-change:transform}
+.lb.got{background:var(--red);color:#fff}
+body.night .lb.got{color:#2b0d07}
+.lb.on{outline:3px solid var(--red)}
+.lb.dim{opacity:.25}
+#top{position:absolute;left:20px;top:18px;pointer-events:none}
+#top h1{font-size:40px}
+#top p{margin:6px 0 0;font-size:14px;max-width:19em}
+body.night #top,body.dusk #top{color:#f1faf6}
+#stage:has(#card:not([hidden])) #top{visibility:hidden}
+#bar{position:absolute;left:20px;bottom:18px;display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;border-radius:0;padding:0 12px}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+#tour{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+body.night #tour{color:#2b0d07}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--sea);color:#fff;font-size:17px}
+#card{position:absolute;left:20px;top:18px;width:330px;max-height:calc(100% - 100px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+#card h2{font-size:32px;padding-right:52px}
+#card p{margin:8px 0}
+#close{position:absolute;right:10px;top:10px;width:44px;padding:0}
+.sub{color:var(--mute);font-size:14px}
+.warn{background:var(--tint);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:500}
+.hl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none;font-size:14px}
+.hl li{background:var(--tint);border-radius:5px;padding:2px 9px}
+dl{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px 8px;margin:12px 0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts #stamp{flex:1;background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+body.night .acts #stamp{color:#2b0d07}
+.acts #stamp.got{background:none;color:var(--red)}
+#book{background:var(--paper);display:flex;flex-direction:column;border-left:1px solid var(--line);height:100%;min-height:0}
+.hd{padding:16px 16px 10px;display:grid;gap:10px}
+.cnt{display:flex;align-items:baseline;gap:8px}
+.cnt b{font:700 40px/1 "LXGW WenKai TC","Noto Sans TC",serif;color:var(--red)}
+.ticks{display:grid;grid-template-columns:repeat(26,1fr);gap:2px}
+.ticks i{height:8px;background:var(--line);border-radius:1px}
+.ticks i.f{background:var(--red)}
+#q{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 12px}
+.seg.full button{flex:1;padding:0}
+#list{flex:1;overflow:auto;padding:0 16px 12px;min-height:0}
+.row{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 4px;align-items:center;gap:8px}
+.row.on{background:var(--tint)}
+.row span{display:block;font-size:13px;color:var(--mute)}
+.row em{font-style:normal;font-size:13px;color:var(--red);white-space:nowrap;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:4px}
+.st{aspect-ratio:1;height:auto;border-radius:50%;padding:4px;border:2px dashed var(--line);background:none;color:var(--mute);font-size:14px;line-height:1.25}
+.st.got{border:3px double var(--red);color:var(--red);font-weight:700;transform:rotate(var(--a))}
+.ft{padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.5}
+@media(max-width:1000px){#app{grid-template-columns:minmax(0,1fr) 270px}#card{width:290px}#top h1{font-size:32px}}
+@media(max-width:700px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:58% 42%}
+#book{border-left:0;border-top:1px solid var(--line)}
+#top{left:16px;top:10px}#top p{display:none}#top h1{font-size:24px}
+#bar{left:8px;right:8px;bottom:8px;gap:6px}#bar button{padding:0 9px;font-size:14px}
+#card{position:fixed;left:0;right:0;width:auto;top:58%;bottom:0;max-height:none;border-radius:0;border-width:1px 0 0;padding:14px 16px 0;z-index:2}
+.acts{position:sticky;bottom:0;background:var(--paper);padding:8px 0 12px}
+#card h2{font-size:26px}.hd{padding:10px 16px 8px;gap:8px}.cnt b{font-size:28px}.ft{display:none}.lb{font-size:13px;padding:0 4px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="gl" aria-label="26 座六角島排成台灣的 3D 地圖，也可以用右側清單選擇"></canvas>
+    <div id="labels"></div>
+    <header id="top"><h1>森林護照 26 島</h1><p>林業保育署森林旅遊護照的 26 處集章點。島越高，海拔越高。</p></header>
+    <section id="card" aria-live="polite" hidden></section>
+    <div id="bar">
+      <button id="tour">開始導覽</button>
+      <div class="seg" id="time" role="group" aria-label="時段"><button data-t="dawn">清晨</button><button data-t="day">白天</button><button data-t="dusk">黃昏</button><button data-t="night">夜晚</button></div>
+      <button id="home">看全島</button>
+    </div>
+    <div id="msg" role="status">正在搭建 26 座島…</div>
+  </main>
+  <aside id="book" aria-label="護照">
+    <div class="hd">
+      <div class="cnt"><b id="n">0</b><span id="next"></span></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="seg full" id="tab" role="group" aria-label="顯示方式"><button data-v="list">島嶼清單</button><button data-v="grid">集章頁</button></div>
+      <input id="q" type="search" placeholder="搜尋園區、縣市或特色" aria-label="搜尋園區、縣市或特色">
+      <div class="seg full" id="reg" role="group" aria-label="分區"><button data-r="">全部</button><button data-r="北部">北部</button><button data-r="中部">中部</button><button data-r="南部">南部</button><button data-r="東部">東部</button></div>
+    </div>
+    <div id="list"></div>
+    <div class="ft">非官方整理，資料取自<a href="https://recreation.forest.gov.tw/Topic/forestpassport" target="_blank" rel="noopener">台灣山林悠遊網</a>，2026-12-03 查閱。這裡的章是個人紀錄，只存在這個瀏覽器，不能代替園區實體戳章。護照活動到 2027-03-31。</div>
+  </aside>
+</div>
+
+<script>
+// id, 名稱, 全名, 分區, 縣市, q, r, 島高用海拔(示意), 海拔文字, 官方頁, 電話, 集章處, 開放時間, 特色, 介紹, 提醒
+const RAW=[
+['taipingshan','太平山','太平山國家森林遊樂區','北部','宜蘭縣大同鄉',3,-3,2000,'約 2,000 公尺','Forest/RA?typ_id=0100001','太平山莊 03-9809806，中間服務站 0910-935132','中間服務站','平日 06:00–18:00，假日 04:00–18:00','蹦蹦車,翠峰湖,鳩之澤溫泉','1915 年開始伐木，後來成為台灣最大的林場，1983 年轉型為遊樂區，留下見晴鐵道與蹦蹦車。翠峰湖是台灣面積最大的高山湖泊。',''],
+['luodong','羅東林場','羅東林業文化園區','北部','宜蘭縣羅東鎮',5,-4,5,'5 公尺','Forestry/CP?typ_id=0100021','03-9544247','遊客中心、竹林車站','08:00–17:00','貯木池,竹林車站,森林鐵路','太平山木材下山後的集散地，日治時期羅東出張所與貯木池的舊址，2012 年登錄為文化景觀。',''],
+['neidong','內洞','內洞國家森林遊樂區','北部','新北市烏來區',4,-4,230,'230 公尺起','Forest/RA?typ_id=0200002','02-26617358','驗票處','平日 08:00–17:00，假日 07:00–17:00','內洞瀑布,蕨類,蛙鳴','舊稱「娃娃谷」，相傳因蛙鳴迴盪山谷得名。觀瀑步道短短數百公尺就能找到約 65 種蕨類。',''],
+['manyueyuan','滿月圓','滿月圓國家森林遊樂區','北部','新北市三峽區',4,-5,300,'300–1,700 公尺','Forest/RA?typ_id=0200001','02-26720004','遊客中心（週二休館時在售票處）','平日 08:00–17:00，假日 07:00–17:00','處女瀑布,滿月圓瀑布,12 月楓紅','因滿月圓山狀似滿月而得名，位在三峽大豹溪上游，瀑布、蕨類與低海拔楓紅都在步行距離內。','滿月圓瀑布步道後段往滿月小橋及瀑布頂施工封閉中。'],
+['dongyanshan','東眼山','東眼山國家森林遊樂區','北部','桃園市復興區',3,-5,1212,'山頂 1,212 公尺','Forest/RA?typ_id=0200003','03-3821506','遊客中心','平日 08:00–17:00，假日 07:00–17:00','柳杉林,生痕化石,集材遺跡','整齊的柳杉林裡藏著集材機、索道與台車，東眼山林道旁的化石區有千萬年歷史。',''],
+['lalashan','拉拉山','拉拉山國家森林遊樂區','北部','桃園市復興區',3,-4,1500,'','Forest/RA?typ_id=0200005','03-3912142','遊客中心','06:00–17:00','檜木巨木群,雲霧,台灣藍鵲','位在北橫上巴陵的霧林帶，完整保存千百年的檜木巨木群。「Balung」在泰雅族語有檜木或巨大倒木之意。',''],
+['guanwu','觀霧','觀霧國家森林遊樂區','北部','新竹縣五峰鄉、苗栗縣泰安鄉',2,-4,2000,'1,400–2,500 公尺','Forest/RA?typ_id=0200004','037-272917','遊客中心','08:00–17:00，遊客中心週二休館','霧社櫻,檜山巨木,聖稜線','春天的霧社山櫻花一樹雪白，檜山巨木群有五株壯碩紅檜，登上榛山可以看雪山山脈聖稜線。',''],
+['wuling','武陵','武陵國家森林遊樂區','中部','臺中市和平區、宜蘭縣大同鄉',2,-3,1800,'約 1,800 公尺','Forest/RA?typ_id=0300001','04-25901020','武陵山莊','24 小時開放，武陵山莊櫃台 08:00–17:00','桃山瀑布,櫻花,櫻花鉤吻鮭','步道盡頭是桃山瀑布，武陵吊橋下的七家灣溪住著國寶魚臺灣櫻花鉤吻鮭。','集滿章的免費入園優惠不適用武陵。'],
+['dongshi','東勢林場','東勢林業文化園區','中部','臺中市東勢區',0,-2,400,'400 公尺','Forestry/CP?typ_id=0300021','04-25774146','戳章在修理工廠，紀念票在山產店','週二至週日 06:00–18:00，7、8 月每日','大製材廠,貯木池,木雕','大雪山林業公司的製材廠舊址，1964 年落成，引進當時先進的美式機械製材，1973 年底停止營運。','戳章和紀念票在不同地點。'],
+['daxueshan','大雪山','大雪山國家森林遊樂區','中部','臺中市和平區',1,-3,2100,'2,000 公尺以上','Forest/RA?typ_id=0300003','04-25877901','遊客中心','06:30–17:00，遊客中心 08:00–17:00','雪山神木,天池,帝雉','1958 年開採的林場，如今是賞鳥重地，帝雉、藍腹鷴、山羌都常露臉。雪山神木高 50 公尺。',''],
+['baxianshan','八仙山','八仙山國家森林遊樂區','中部','臺中市和平區',1,-2,1000,'八仙山 2,366 公尺','Forest/RA?typ_id=0300002','04-25951214','遊客中心','06:30–17:00，遊客中心 08:00–17:00','谷關七雄之首,十文溪,竹林','昔日三大林場之一。山高約「八千」日尺，取諧音名為「八仙」，園內可循步道登上谷關七雄之首。','親水區每週四保養暫停。'],
+['hehuanshan','合歡山','合歡山國家森林遊樂區','中部','南投縣仁愛鄉、花蓮縣秀林鄉',2,-2,3200,'2,900–3,421 公尺','Forest/RA?typ_id=0300004','049-2802980','松雪樓','松雪樓 07:00–20:00','雪景,玉山杜鵑,三座百岳','1963 年成立，台灣第一座國家森林遊樂區。冬天賞雪、五月看玉山杜鵑，園區內有三座百岳。','合歡山莊遊客中心休館中，只開放販賣部。'],
+['aowanda','奧萬大','奧萬大國家森林遊樂區','中部','南投縣仁愛鄉',1,-1,1200,'1,100–2,600 公尺','Forest/RA?typ_id=0400001','049-2974511','遊客中心','08:00–17:00','楓香林,奧萬大吊橋,松林','大片原生楓香林每到秋冬轉紅。奧萬大吊橋長 180 公尺、高 90 公尺，可以眺望萬大南北溪交匯。','瀑布群步道已損壞，雙瀑與飛瀑無法前往。'],
+['aogu','鰲鼓濕地','鰲鼓濕地森林園區','南部','嘉義縣東石鄉',-2,0,0,'','Forest/FP?typ_id=05001','05-3601801','鰲鼓濕地生態展示館','09:00–16:30，展示館週一休館','候鳥,水塘濕地,自行車道','台糖填海造陸的農場因地層下陷而荒廢，積水的魚塭與農地反而成了候鳥與留鳥的棲地。',''],
+['chiayi','嘉義','嘉義林業文化園區','南部','嘉義市東區',-2,1,30,'30 公尺','Forestry/CP?typ_id=0900021','嘉義車庫園區 05-2779843','嘉義車庫園區（林森西路 2 號）','森林之歌全日開放，檜意森活村 10:00–18:00','檜意森活村,杉池舊事,木材街','阿里山木材下山的終點。當年的「杉池」是東南亞最大的儲木池，嘉義因此被稱為「木材都市」。','集章處請先電話確認：護照頁寫嘉義車庫園區，2025-06-26 公告則是檜意森活村遊客服務中心 T19（05-2761601）。'],
+['alishan','阿里山','阿里山國家森林遊樂區','南部','嘉義縣阿里山鄉',-1,0,2216,'2,200–2,700 公尺','Forest/RA?typ_id=0500001','白天 05-2679917，夜間 05-2679715','遊客中心','全年 24 小時開放','森林小火車,香林神木,祝山日出','搭小火車看祝山日出，走巨木群步道找高 45 公尺的香林神木，姊妹潭與春櫻也是必看。',''],
+['tengzhi','藤枝','藤枝國家森林遊樂區','南部','高雄市桃源區',-2,2,1600,'1,500–1,804 公尺','Forest/RA?typ_id=0600001','07-6893118','林後四林平地森林園區遊客中心','休園中','柳杉林,瞭望台,黃山雀','過去是布農族的生活區域，日治時期設為京都大學實驗林，有台灣少見的日本扁柏與大片柳杉。','休園中。集章與紀念票改在林後四林的遊客中心。'],
+['linhousilin','林後四林','林後四林平地森林園區','南部','屏東縣潮州鎮',-3,4,20,'','Forest/FP?typ_id=06001','08-7813529','遊客中心','遊客中心 08:00–17:00','平地造林,二峰圳,遠望大武山','全台三處平地森林園區之一，在屏東平原上把造林、綠建築與環境教育放在一起。','這裡也能蓋藤枝的章。'],
+['shuangliu','雙流','雙流國家森林遊樂區','南部','屏東縣獅子鄉',-3,5,250,'帽子山約 700 公尺','Forest/RA?typ_id=0600003','08-8701393','遊客中心','08:00–17:00','雙流瀑布,帽子山,黃裳鳳蝶','達仁溪與內文溪在此匯流，所以叫「雙流」。林間有超過 196 種蝴蝶，白榕步道留有排灣族龜甲屋遺址。',''],
+['kenting','墾丁','墾丁國家森林遊樂區','南部','屏東縣恆春鎮',-4,6,200,'0–300 公尺','Forest/RA?typ_id=0600002','08-8861211','遊客中心','08:00–17:00','高位珊瑚礁,銀龍洞,銀葉樹板根','1906 年成立的恆春熱帶植物園，走在高位珊瑚礁森林裡，有一線天、鐘乳石洞與板根巨樹。',''],
+['chinan','池南','池南國家森林遊樂區','東部','花蓮縣壽豐鄉',2,-1,220,'約 220 公尺','Forest/RA?typ_id=0800002','03-8641594 分機 13','遊客中心','08:00–17:00，除夕休園','蒸汽火車頭,鯉魚潭,林業陳列館','哈崙林業鐵道的起點，全長曾近 50 公里。火車頭、集材機與老照片保存在鯉魚潭畔。',''],
+['lintianshan','林田山','林田山林業文化園區','東部','花蓮縣鳳林鎮',1,0,163,'163 公尺','Forestry/CP?typ_id=0800021','03-8751703','森樂館','展館週二至週日 09:00–16:00','伐木聚落,加藤火車頭,小上海','舊稱摩里沙卡，台灣保存最完整的伐木基地，1960 年代全盛時期有「小上海」之稱。',''],
+['danongdafu','大農大富','大農大富平地森林園區','東部','花蓮縣光復鄉',2,0,130,'','Forest/FP?typ_id=08001','03-8700870','遊客服務中心','週二至週日 08:00–17:00','花東縱谷,百萬株平地林,七彩釣竿橋','位在中央山脈與海岸山脈之間，1,250 公頃的土地種了近 20 種、逾百萬株樹。','遊客中心週一休館，寒暑假與國定假日除外。'],
+['fuyuan','富源','富源國家森林遊樂區','東部','花蓮縣瑞穗鄉',1,1,250,'','Forest/RA?typ_id=0800001','03-8812377','售票口','08:00–17:00','蝴蝶谷,樟樹林,龍吟瀑布','有「蝴蝶谷」之稱，3 到 8 月最適合賞蝶，3 到 6 月與 10 到 12 月則有螢火蟲輪番登場。','集滿章的免費入園優惠不適用富源。'],
+['xiangyang','向陽','向陽國家森林遊樂區','東部','臺東縣海端鄉',-1,1,2320,'2,320 公尺','Forest/RA?typ_id=0700002','0912-103376','管理站','休園中','二葉松林,帝雉,嘉明湖山友','南橫公路 154K 旁的小園區，二葉松與紅檜造林整齊優美，常遇見往嘉明湖的山友。','因工程規劃休園中，沒有停車、廁所與保險服務。前往集章前請先致電管理站。'],
+['zhiben','知本','知本國家森林遊樂區','東部','臺東縣卑南鄉',-2,3,110,'110–650 公尺','Forest/RA?typ_id=0700001','089-510961','遊客中心','07:30–17:00，7、8 月到 18:00','百草園,森林浴,賣店觀景窗','溫暖濕潤的低海拔森林，有四條健行步道。賣店裝了 6 公尺寬的觀景窗，坐著就能看山景與瀑布。','榕蔭步道因風災損壞暫停開放。']
+];
+const KEY='id nm full reg city q r h elev url tel at hrs hl txt tip'.split(' ');
+const ISL=RAW.map(a=>{const o=Object.fromEntries(KEY.map((k,i)=>[k,a[i]]));o.hl=o.hl.split(',');o.closed=o.hrs==='休園中';return o});
+</script>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const fail=t=>{const m=$('#msg');m.hidden=false;m.textContent=t};
+let THREE,OrbitControls,mergeGeometries;
+try{
+  THREE=await import('three');
+  ({OrbitControls}=await import('three/addons/controls/OrbitControls.js'));
+  ({mergeGeometries}=await import('three/addons/utils/BufferGeometryUtils.js'));
+}catch(e){fail('3D 元件載入失敗，請確認網路後重新整理。右側清單仍可使用。')}
+
+/* ---------- 護照狀態與介面（不依賴 3D） ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let got=new Set(),sel=null,view='list',reg='',timer=0,touring=false,scene3d=null;
+try{got=new Set(JSON.parse(localStorage.getItem('forest26')||'[]').filter(i=>ISL.some(o=>o.id===i)))}catch(e){}
+const save=()=>{try{localStorage.setItem('forest26',JSON.stringify([...got]))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const match=o=>(!reg||o.reg===reg)&&(o.full+o.nm+o.city+o.hl.join('')).replace(/台/g,'臺').includes($('#q').value.trim().replace(/台/g,'臺'));
+const press=(box,k,v)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
+function book(){
+  const n=got.size,goal=[5,10,15,20,26].find(g=>g>n);
+  $('#n').textContent=n;
+  $('#next').textContent=goal?`／26 枚，還差 ${goal-n} 枚達 ${goal} 枚門檻`:'／26 枚，全部集滿了';
+  $('#ticks').innerHTML=ISL.map((_,i)=>`<i class="${i<n?'f':''}"></i>`).join('');
+  press($('#tab'),'v',view);press($('#reg'),'r',reg);
+  const L=ISL.filter(match);
+  $('#list').innerHTML=!L.length?'<p class="sub">找不到符合的園區，換個關鍵字或改選「全部」。</p>':view==='list'
+    ?L.map(o=>`<button class="row ${o.id===sel?'on':''}" data-id="${o.id}"><div>${o.full}<span>${o.city}</span></div><em>${got.has(o.id)?'已蓋章':o.closed?'休園中':''}</em></button>`).join('')
+    :`<div class="grid">${L.map((o,i)=>`<button class="st ${got.has(o.id)?'got':''}" style="--a:${(i*37%19)-9}deg" data-id="${o.id}">${o.nm}</button>`).join('')}</div>`;
+  document.querySelectorAll('.lb').forEach(b=>{const o=ISL.find(x=>x.id===b.dataset.id);b.className='lb'+(got.has(o.id)?' got':'')+(o.id===sel?' on':'')+(match(o)?'':' dim')});
+}
+function card(){
+  const c=$('#card'),o=ISL.find(x=>x.id===sel);c.hidden=!o;if(!o)return;
+  c.innerHTML=`<button id="close" aria-label="關閉">✕</button><h2>${o.nm}</h2><div class="sub">${o.full}<br>${o.city}</div>
+  ${o.tip?`<p class="warn">${esc(o.tip)}</p>`:''}<p>${esc(o.txt)}</p><ul class="hl">${o.hl.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+  <dl><dt>集章處</dt><dd>${o.at}</dd><dt>開放</dt><dd>${o.hrs}</dd>${o.elev?`<dt>海拔</dt><dd>${o.elev}</dd>`:''}<dt>電話</dt><dd>${o.tel}</dd><dt>官方頁</dt><dd><a href="https://recreation.forest.gov.tw/${o.url}" target="_blank" rel="noopener">看最新公告</a></dd></dl>
+  <div class="acts"><button id="prev" aria-label="上一座島">←</button><button id="stamp" class="${got.has(o.id)?'got':''}">${got.has(o.id)?'取消蓋章':'我去過，蓋章'}</button><button id="nxt" aria-label="下一座島">→</button></div>`;
+  c.scrollTop=0;
+}
+function pick(id,keep){
+  if(!keep)stopTour();
+  sel=id;card();book();
+  const r=document.querySelector('.row.on');if(r){const L=$('#list');L.scrollTop=r.offsetTop-L.offsetTop-L.clientHeight/2+28}
+  scene3d?.focus(id);
+}
+const step=(d,keep)=>pick(ISL[(Math.max(0,ISL.findIndex(o=>o.id===sel))+d+26)%26].id,keep);
+function stopTour(){touring=false;clearInterval(timer);$('#tour').textContent='開始導覽'}
+$('#tour').onclick=()=>{
+  if(touring)return stopTour();
+  touring=true;$('#tour').textContent='停止導覽';
+  pick(sel||ISL[0].id,true);timer=setInterval(()=>{ISL[25].id===sel?(stopTour(),pick(null)):step(1,true)},9000);
+};
+$('#home').onclick=()=>pick(null);
+$('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)};
+$('#card').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='close')pick(null);else if(b.id==='prev')step(-1);else if(b.id==='nxt')step(1);
+  else{got.has(sel)?got.delete(sel):got.add(sel);save();stopTour();card();book();$('#stamp').focus()}};
+$('#q').oninput=book;
+$('#tab').onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;book()}};
+$('#reg').onclick=e=>{if(e.target.dataset.r!=null){reg=e.target.dataset.r;book()}};
+addEventListener('keydown',e=>{if(e.key==='Escape')pick(null);if(e.target.tagName==='INPUT'||!sel)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+const TIMES={
+ dawn:{top:'#8fc3d6',hor:'#ffd9c2',sea:'#5fa9ad',sun:'#ffd0a8',si:2.1,hi:1.5,pos:[26,15,12],glow:.25},
+ day:{top:'#5db4d8',hor:'#d5eef0',sea:'#3f9fa0',sun:'#fff4de',si:2.7,hi:1.8,pos:[18,34,16],glow:0},
+ dusk:{top:'#56608f',hor:'#ff9f78',sea:'#3d7585',sun:'#ff9a62',si:2.3,hi:1.1,pos:[-28,13,10],glow:.8},
+ night:{top:'#071722',hor:'#16404a',sea:'#0b2730',sun:'#a9c8ff',si:.9,hi:.75,pos:[-14,30,12],glow:1}};
+let tod='day';
+function setTime(k){tod=k;document.body.classList.toggle('night',k==='night');document.body.classList.toggle('dusk',k==='dusk');press($('#time'),'t',k);scene3d?.time(k)}
+$('#time').onclick=e=>{if(e.target.dataset.t)setTime(e.target.dataset.t)};
+setTime('day');book();
+
+/* ---------- 3D 場景 ---------- */
+if(mergeGeometries){try{scene3d=build()}catch(e){console.error(e);fail('這個瀏覽器無法顯示 3D 場景，清單與集章頁仍可使用。')}}
+if(scene3d){$('#msg').hidden=true;book()}
+
+function build(){
+  const HEX=2.02,SP=2.34,stage=$('#stage');
+  const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+  R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.5,400);
+  const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.36;ctl.minDistance=7;ctl.maxDistance=130;
+  S.fog=new THREE.Fog('#d5eef0',95,210);
+  const sky={a:{value:new THREE.Color()},b:{value:new THREE.Color()}};
+  S.add(new THREE.Mesh(new THREE.SphereGeometry(190,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:sky,
+    vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 a,b;varying vec3 p;void main(){gl_FragColor=vec4(mix(b,a,pow(clamp(normalize(p).y,0.,1.),.6)),1.);\n#include <colorspace_fragment>\n}'})));
+  const hemi=new THREE.HemisphereLight('#ffffff','#5f8f78',1.8),sun=new THREE.DirectionalLight('#fff',2.6);
+  sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
+  Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:110});S.add(hemi,sun,sun.target);
+  const seaM=new THREE.MeshStandardMaterial({roughness:.55});
+  const sea=new THREE.Mesh(new THREE.CircleGeometry(185,64),seaM);sea.rotation.x=-Math.PI/2;sea.receiveShadow=true;S.add(sea);
+
+  // 淺海台灣輪廓，與島嶼同一投影
+  const reef=[],K=12.6,OUT=[[25.3,121.54],[25.01,122],[24.75,121.8],[24.58,121.87],[23.98,121.62],[23.47,121.5],[23.1,121.38],[22.75,121.17],[22.35,120.9],[21.9,120.86],[21.92,120.73],[22.26,120.65],[22.5,120.4],[22.62,120.26],[23,120.15],[23.15,120.05],[23.46,120.13],[23.8,120.17],[24.08,120.38],[24.27,120.5],[24.65,120.75],[24.85,120.91],[25.1,121.13]];
+  [[1.34,.16,.02],[1.2,.26,.04]].forEach(([k,o,y])=>{
+    const c=new THREE.CatmullRomCurve3(OUT.map(([a,b])=>new THREE.Vector3(((b-121)*.917*K)*k+.4,(a-23.6)*K*(1+(k-1)*.45)-1,0)),true,'centripetal');
+    const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(c.getPoints(160).map(p=>new THREE.Vector2(p.x,p.y)))),new THREE.MeshBasicMaterial({color:'#b9efe0',transparent:true,opacity:o,depthWrite:false}));
+    m.rotation.x=-Math.PI/2;m.position.y=y;S.add(m);reef.push(m.material)});
+
+  /* 幾何收集器：同一島合併成一個網格 */
+  let bag=[],glow=[],ox=0,oy=0,oz=0,seed=7;
+  const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  function put(g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0,lit){
+    g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')));g.translate(x+ox,y+oy,z+oz);g.computeVertexNormals();
+    const k=new THREE.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);
+    g.setAttribute('color',new THREE.BufferAttribute(a,3));(lit?glow:bag).push(g)}
+  const box=(w,h,d,c,x,y,z,ry=0,rz=0,rx=0)=>put(new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,rx,ry,rz);
+  const cyl=(a,b,h,c,x,y,z,n=8,rx=0,ry=0,rz=0)=>put(new THREE.CylinderGeometry(a,b,h,n),c,x,y+h/2,z,rx,ry,rz);
+  const cone=(r,h,c,x,y,z,n=7,ry=0)=>put(new THREE.ConeGeometry(r,h,n),c,x,y+h/2,z,0,ry);
+  const ball=(r,c,x,y,z,s=1)=>{const g=new THREE.IcosahedronGeometry(r,1);g.scale(1,s,1);put(g,c,x,y,z)};
+  const win=(w,h,x,y,z,ry=0)=>put(new THREE.BoxGeometry(w,h,.03),'#f4e3b0',x,y,z,0,ry,0,true);
+  const pine=(x,z,s=1,c='#2f6b4c',y=0)=>{cyl(.04*s,.06*s,.3*s,'#6b4a36',x,y,z,5);cone(.26*s,.5*s,c,x,y+.22*s,z,6,x*9);cone(.2*s,.45*s,c,x,y+.5*s,z,6,x*5);cone(.12*s,.34*s,c,x,y+.8*s,z,6)};
+  const cedar=(x,z,s=1,c='#2c6648')=>{cyl(.035*s,.05*s,.5*s,'#7a4c34',x,0,z,5);cone(.17*s,1.15*s,c,x,.35*s,z,6,x*7)};
+  const tree=(x,z,s=1,c='#5d9c4d',y=0)=>{cyl(.035*s,.055*s,.36*s,'#73523d',x,y,z,5);ball(.24*s,c,x,y+.52*s,z,.9);ball(.15*s,c,x+.15*s,y+.42*s,z+.06,.9)};
+  const giant=(x,z,s=1)=>{cyl(.15*s,.36*s,1.9*s,'#8a4f38',x,0,z,8);for(let i=0;i<4;i++)cyl(.02,.14*s,.5*s,'#7a4431',x+Math.cos(i*1.6)*.28*s,0,z+Math.sin(i*1.6)*.28*s,5);
+    [[.3,1.25,0],[-.32,1.5,.1],[.1,1.85,-.2],[0,2.1,.1],[.22,1.65,.25]].forEach(([a,b,c])=>ball(.3*s,'#2f6f50',x+a*s,b*s,z+c*s,.62))};
+  const house=(x,z,w,d,h,wall,roof,ry=0)=>{box(w,h,d,wall,x,0,z,ry);const g=new THREE.CylinderGeometry(d*.68,d*.68,w*1.12,3);g.rotateZ(Math.PI/2);g.rotateX(Math.PI/2*3);
+      g.computeBoundingBox();g.scale(1,.62,1);put(g,roof,x,h+d*.2,z,0,ry);
+      for(const s of[-.26,.26])win(w*.2,h*.36,x+Math.cos(ry)*s*w+Math.sin(ry)*(d/2+.01),h*.52,z-Math.sin(ry)*s*w+Math.cos(ry)*(d/2+.01),ry)};
+  const pond=(x,z,r,c='#63b9c4')=>{cyl(r*1.1,r*1.1,.04,'#cdbf98',x,0,z,14);cyl(r,r,.05,c,x,0,z,14)};
+  const hill=(x,z,r,h,c,cap,n=7)=>{cone(r,h,c,x,0,z,n,x+z);if(cap){const k=.36;cone(r*k*1.1,h*k*1.06,cap,x,h*(1-k)+.02,z,n,x+z)}};
+  const log=(x,y,z,l=.8,ry=0,r=.08)=>put(new THREE.CylinderGeometry(r,r,l,7).rotateZ(Math.PI/2),'#b98052',x,y+r,z,0,ry);
+  const rail=(x,z,l,ry=0,y=0)=>{const c=Math.cos(ry),s=Math.sin(ry);for(let i=-l/2+.08;i<l/2;i+=.17)box(.06,.03,.36,'#6e5040',x+c*i,y,z-s*i,ry);
+    for(const k of[-.11,.11])box(l,.035,.025,'#7f8a8c',x+s*k,y+.03,z+c*k,ry)};
+  const loco=(x,z,ry,c='#27383a',cars=1,cc='#c8321f',y=.07)=>{const f=(a,b,d)=>[x+Math.cos(ry)*a+Math.sin(ry)*d,y+b,z-Math.sin(ry)*a+Math.cos(ry)*d];
+    box(.62,.08,.28,'#1c2627',...f(0,.04,0),ry);put(new THREE.CylinderGeometry(.12,.12,.4,10).rotateZ(Math.PI/2),c,...f(.12,.24,0),0,ry);box(.22,.34,.28,c,...f(-.2,.1,0),ry);box(.28,.04,.32,cc,...f(-.2,.44,0),ry);
+    cyl(.045,.03,.18,c,...f(.24,.33,0),8);for(const a of[-.2,0,.2])for(const d of[-.14,.14])put(new THREE.CylinderGeometry(.065,.065,.03,10).rotateX(Math.PI/2),'#a33',...f(a,.06,d),0,ry);
+    for(let i=1;i<=cars;i++){box(.52,.28,.28,cc,...f(-.02-i*.6,.06,0),ry);box(.56,.04,.32,'#f2ead6',...f(-.02-i*.6,.34,0),ry);win(.36,.1,...f(-.02-i*.6,.22,.145),ry)}};
+  const falls=[];
+  const fallTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#cdeef2';g.fillRect(0,0,64,128);for(let i=0;i<46;i++){g.fillStyle=i%2?'#fff':'#9fd9e2';g.fillRect(rnd()*64,rnd()*100,2+rnd()*3,14+rnd()*28)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t})();
+  const fallM=new THREE.MeshLambertMaterial({map:fallTex,side:THREE.DoubleSide});
+  const fall=(x,z,w,h,y=0,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fallM);m.position.set(x+ox,y+h/2+oy,z+oz);m.rotation.y=ry;S.add(m);falls.push(m)};
+  const cliff=(w,h,c='#7d8f86')=>{box(w,h,.55,c,0,0,-.62);box(w*.3,h*.8,.5,'#6f8279',-w*.5,0,-.5,.3);box(w*.3,h*.7,.5,'#6f8279',w*.5,0,-.5,-.3);for(let i=-2;i<3;i++)tree(i*w*.22,-.7,.6,'#4d8b4a',i%2&&Math.abs(i)<2?h:h*.98)};
+  const bfly=(x,y,z,c,r=0)=>{for(const s of[-1,1])put(new THREE.CircleGeometry(.13,6),c,x+s*.1*Math.cos(r),y,z-s*.1*Math.sin(r),-1.1,r,s*.5),put(new THREE.CircleGeometry(.13,6).rotateY(Math.PI),c,x+s*.1*Math.cos(r),y,z-s*.1*Math.sin(r),-1.1,r,s*.5)};
+  const bird=(x,y,z,b='#fff',l='#30383a',s=1)=>{ball(.1*s,b,x,y+.26*s,z,.75);cyl(.016*s,.022*s,.18*s,b,x+.09*s,y+.28*s,z,5);ball(.045*s,b,x+.09*s,y+.48*s,z);box(.11*s,.018*s,.018*s,l,x+.17*s,y+.47*s,z);box(.015,.2*s,.015,l,x,y,z)};
+  const cloud=(x,y,z,s=1)=>[[0,0,.3],[.3,-.03,.22],[-.28,-.02,.2]].forEach(a=>ball(a[2]*s,'#f7fbfb',x+a[0]*s,y+a[1],z,.5));
+  const sakura='#f3b3c3';
+  const ring=(n,r,f,a0=0)=>{for(let i=0;i<n;i++){const a=a0+i/n*6.283;f(Math.cos(a)*r,Math.sin(a)*r,i)}};
+
+  /* 每座島的地標 */
+  const LM={
+   taipingshan(){rail(0,.55,2.3,.12);loco(.5,.48,.12,'#e0a021',2,'#e0a021');pond(.55,-.45,.48);for(const[x,z]of[[-1,-.5],[-.65,-.95],[-.2,-.6],[.1,-1.1],[1.15,-.05],[-1.1,0]])pine(x,z,1.05);cloud(-.8,1.5,-.5)},
+   luodong(){pond(.15,.15,.85,'#4d9c98');log(0,.04,.1,.9,.2);log(.2,.04,.3,.8,.5);log(-.2,.04,-.2,.8,-.1);rail(-.1,-.95,1.9);loco(.4,-.95,0,'#27383a',1,'#8a5a3a');house(-1.05,.35,.6,.45,.35,'#a9764e','#3d4f4f',1.4);tree(1.1,-.3,.9);tree(.95,.8,.8)},
+   neidong(){cliff(1.5,1.5);fall(0,-.33,.42,.8,.75);box(.8,.72,.3,'#6f8279',0,0,-.25);fall(0,-.08,.55,.72);pond(0,.4,.5);ball(.1,'#63b23f',.6,.1,.7);ball(.13,'#63b23f',.52,.07,.7,.7);for(const x of[-.9,-.7,.9,1.05])cone(.2,.18,'#69b353',x,0,.4+x*.2,5)},
+   manyueyuan(){cliff(1.3,1.15);put(new THREE.CylinderGeometry(.72,.72,.35,28).rotateX(Math.PI/2),'#5f9a55',0,1.1,-.72);fall(.1,-.33,.36,1.1);pond(.1,.2,.45);tree(-.9,.4,1,'#d4562f');tree(.95,.3,.95,'#e08435');tree(-.6,.9,.8,'#c8402a');tree(.7,.85,.7,'#e08435')},
+   dongyanshan(){hill(0,-.45,1,1.1,'#5a8f55');for(let i=0;i<5;i++)for(let j=0;j<2;j++)cedar(-1+i*.5,.25+j*.45,.85+.15*rnd());put(new THREE.TorusGeometry(.12,.045,5,12),'#b9a88a',1.05,.16,-.3,0,.5);box(.35,.12,.25,'#8d8674',1.05,0,-.3)},
+   lalashan(){giant(-.35,-.3,1);giant(.65,-.5,.78);giant(.35,.5,.6);cloud(-.9,.5,.6,1.1);cloud(.9,.9,.2,.9);tree(-1,-.2,.7);box(1.5,.05,.2,'#b98052',-.2,.08,.95)},
+   guanwu(){giant(-.55,-.45,.8);for(const[x,z,s]of[[.5,.2,1.15],[.95,-.35,1],[.1,.75,.85]])tree(x,z,s,'#fbf3f3');hill(.35,-.85,.6,1.15,'#7f9a90','#dfe8e6');cloud(-.2,.45,.3,1.3);cloud(.7,.95,-.3,1.1);cloud(-.95,.8,.3,1)},
+   wuling(){cliff(1,1.3);fall(0,-.33,.28,1.28);pond(0,.05,.3);box(2.3,.05,.3,'#63b9c4',0,0,.5);for(const x of[-.45,.4])put(new THREE.ConeGeometry(.06,.3,5).rotateZ(1.57),'#e0798c',x,.1,.5);for(const[x,z]of[[-1,.05],[1,.05],[-.75,.95],[.1,1],[.8,.9]])tree(x,z,.95,sakura)},
+   dongshi(){house(-.2,-.35,1.7,.85,.6,'#8e9a98','#566a6b');cyl(.07,.1,1.5,'#b65a42',.95,0,-.55);pond(.5,.65,.42);for(let i=0;i<3;i++)log(-.6,0,.4+i*.17,.8);log(-.6,.15,.48,.8);log(-.6,.15,.65,.8);log(-.6,.29,.57,.8)},
+   daxueshan(){hill(0,-.6,.9,1.7,'#5d8372','#fff');hill(.75,-.45,.55,1.1,'#5d8372','#fff');giant(-.85,.05,.7);pond(.45,.4,.35);ball(.14,'#243c7a',-.15,.28,.75,.8);ball(.07,'#b8352a',0,.42,.75);box(.5,.03,.07,'#e9eef2',-.45,.3,.75,0,-.2);box(.02,.2,.02,'#a33',-.15,0,.75);pine(.95,.75,.8);pine(1.1,.15,.8)},
+   baxianshan(){ring(8,.72,(x,z,i)=>hill(x*1.05,z*.75-.3,.36,.75+(i%3)*.28+(i===6?.5:0),i%2?'#4f8a58':'#63995f'));box(2,.05,.22,'#63b9c4',0,0,.85,.1);for(const x of[-1.1,-1,-.88,1,1.1])cyl(.025,.025,.9,'#9bbf4a',x,0,.35+x*.1,5)},
+   hehuanshan(){hill(-.4,-.4,.95,1.35,'#6f9a6a','#fff');hill(.5,-.55,.8,1.1,'#6f9a6a','#fff');hill(.05,-.05,.5,.65,'#83a86b','#fff');house(.25,.65,.95,.42,.36,'#f1e9dc','#b5402f');for(const[x,z]of[[-.9,.5],[-.65,.75],[-1,.1],[1.1,.2],[-.45,1]])ball(.12,'#f7d9e2',x,.08,z,.7)},
+   aowanda(){const c=['#c8321f','#e2632b','#eb9a2c','#a92a24'];for(const[x,z,i]of[[-1,-.4,0],[-.6,-.85,1],[-.1,-.65,2],[.45,-.9,0],[.95,-.5,3],[-.95,.2,2],[1.05,.1,1]])tree(x,z,1.15,c[i]);box(2.2,.045,.2,'#b98052',0,.42,.5);for(const x of[-.95,.95])for(const z of[.4,.6])cyl(.03,.03,1,'#b5402f',x,0,z,5);for(let i=0;i<9;i++){const t=i/4-1;box(.015,.08+t*t*.42,.015,'#e6e0d0',t*.95,.45,.6)}box(2,.04,.25,'#63b9c4',0,0,.5)},
+   aogu(){pond(-.35,-.2,.72);pond(.65,.45,.5);pond(.55,-.75,.35);bird(-.5,.05,-.1);bird(0,.05,-.4);bird(.6,.05,.5,'#fff','#222',1.1);bird(-.1,.05,.2,'#f4f1ea','#222',.8);for(let i=0;i<14;i++)cone(.03,.3+rnd()*.2,'#b7b25a',-1.15+rnd()*.5,0,.45+rnd()*.6,4);box(.07,.9,.07,'#8a6a4f',1.1,0,-.3);box(.5,.3,.45,'#a9764e',1.05,.85,-.3);win(.3,.12,1.05,1.02,-.07)},
+   chiayi(){house(-.5,-.45,.95,.6,.42,'#9c6a44','#35484a');house(.65,-.55,.8,.55,.42,'#9c6a44','#35484a');house(-.85,.4,.55,.45,.35,'#b5835a','#35484a',1.57);rail(.35,.6,1.6);loco(.75,.6,0,'#27383a',1,'#c8321f');tree(1.15,0,.7);ring(6,.2,(x,z,i)=>box(.05,.7,.05,'#b98052',.05+x,0,.02+z))},
+   alishan(){giant(-.75,-.45,.95);rail(.1,.6,2.2,-.1);loco(.6,.65,-.1,'#c8321f',2,'#c8321f');put(new THREE.SphereGeometry(.38,16,10),'#ff8f3f',.75,.95,-1,0,0,0,true);hill(.75,-.75,.75,.95,'#56806c');cloud(.4,.6,-.2);cloud(1.05,.45,-.1,.8);tree(0,-.35,.85,sakura);tree(-.2,1.1,.7,sakura)},
+   tengzhi(){for(const[x,z]of[[-1,-.2],[-.7,-.7],[-.3,-1],[-1,.35],[-.5,-.25],[.4,-1],[.9,-.65],[1.1,0],[-.5,.4]])cedar(x,z,1);for(const x of[.1,.5])for(const z of[-.2,.2])box(.05,1.2,.05,'#8a5a3a',x,0,z);box(.65,.06,.65,'#b98052',.3,1.2,0);put(new THREE.ConeGeometry(.52,.3,4),'#4b5d58',.3,1.78,0,0,.785);for(const x of[.1,.5])box(.04,.4,.04,'#8a5a3a',x,1.24,0);box(1.1,.07,.05,'#f5f1e4',.2,.28,.95);box(1.1,.07,.05,'#c8321f',.2,.4,.95);for(const x of[-.3,.7])box(.06,.5,.06,'#f5f1e4',x,0,.95)},
+   linhousilin(){for(let i=0;i<5;i++)for(let j=0;j<3;j++)tree(-1+i*.5,-.95+j*.38,.72,j%2?'#6bab4c':'#86b94e');house(.65,.55,.8,.45,.3,'#e8dcc0','#7aa25a');pond(-.5,.6,.42);box(.22,.04,1.5,'#d9c8a0',.1,0,.4)},
+   shuangliu(){cliff(1.1,1.2,'#8a8f7c');fall(0,-.33,.42,1.18);put(new THREE.BoxGeometry(.25,.05,1.15),'#63b9c4',-.45,.03,.4,0,-.75);put(new THREE.BoxGeometry(.25,.05,1.15),'#63b9c4',.45,.03,.4,0,.75);pond(0,.05,.36);box(.25,.05,.5,'#63b9c4',0,0,.05);bfly(-.8,.8,.2,'#f2c21c');bfly(.85,.65,.35,'#f2c21c',.6);tree(0,.95,.85,'#68a84a');tree(1.1,-.1,.8);tree(-1.15,-.1,.8)},
+   kenting(){for(const[x,z,h,r]of[[-.75,-.45,1.1,.4],[-.15,-.85,1.3,.42],[.75,-.65,.95,.4],[.95,.1,.6,.32],[-1,.25,.6,.3]]){cyl(r*.62,r,h,'#b9b2a0',x,0,z,6,0,x*3);ball(r*.7,'#4f9a4a',x,h+.05,z,.5)}cyl(.14,.2,1,'#9a7d63',.1,0,.35);ring(6,.3,(x,z)=>cone(.1,.5,'#8a6d55',.1+x,0,.35+z,4));for(const[a,b]of[[0,0],[.35,.1],[-.35,.05],[0,.3]])ball(.32,'#3f8f46',.1+a,1.1+b*.5,.35+b,.55);cyl(.02,.02,.5,'#b98052',-.5,0,.85,5)},
+   chinan(){pond(.4,-.45,.75,'#3f8fa0');rail(-.1,.65,2);loco(.4,.65,0,'#1f2c2d',1,'#7a5238');for(const x of[-1,-.75])cyl(.03,.05,1.4,'#7a5238',x,0,-.5,5,0,0,(x+.87)*1.2);box(.04,.04,1.1,'#30383a',-.87,1.35,-.2);box(.16,.04,.3,'#f4b942',.5,.07,-.4,.6);tree(1.15,.1,.8);tree(-1.1,.1,.8);tree(.1,-1.2,.7)},
+   lintianshan(){house(-.6,-.75,.75,.45,.35,'#7d5a42','#3b4645');house(.35,-.85,.75,.45,.35,'#8d6548','#3b4645');box(2,.3,.6,'#7d9a62',0,0,-.15);rail(0,.65,2,0,.42);for(let i=-4;i<5;i++)for(const z of[.55,.75])box(.04,.42,.04,'#8a5a3a',i*.22,0,z);loco(.35,.65,0,'#27383a',0,'#c8321f',.49);log(-.4,.52,.65,.6);tree(1.1,-.5,.9);tree(-1.15,-.2,.8)},
+   danongdafu(){const c=['#f2c21c','#e9799a','#f0933a','#8fc24d','#b88ad0'];for(let i=0;i<5;i++)for(let j=0;j<9;j++)ball(.085,c[i],-1+j*.25,.06,.1+i*.2,.8);for(let i=0;i<5;i++)tree(-.95+i*.47,-.7-(i%2)*.3,.9,i%2?'#e0a53a':'#73ab4a');for(let i=0;i<7;i++)box(.05,.04,.4,['#d33','#e83','#eb3','#5a5','#39b','#55b','#95b'][i],.9,.15,-.35+i*.06);hill(.1,-1.2,.45,.5,'#6e9c72')},
+   fuyuan(){for(const[x,z]of[[-.95,-.3],[-.5,-.85],[.2,-1],[.85,-.6],[1.1,.05]])tree(x,z,1.2,'#4f9950');fall(.1,-.35,.3,.8);box(.6,.82,.35,'#73877c',.1,0,-.55);pond(.1,.05,.35);bfly(-.5,.75,.35,'#f0933a',.3);bfly(.55,.95,.3,'#3f8fd0',-.4);bfly(0,1.25,.1,'#f2c21c');bfly(-.2,.5,.85,'#e9799a',.6);bfly(.75,.45,.75,'#f2f2ea',-.6);for(let i=0;i<9;i++)put(new THREE.IcosahedronGeometry(.03,0),'#fff',-1+rnd()*2,.3+rnd()*.8,-.1+rnd(),0,0,0,true)},
+   xiangyang(){hill(.2,-.65,.95,1.5,'#7d8f78','#b7b9a8');for(const[x,z]of[[-1,-.2],[-.75,.35],[-.35,.1],[.9,.05],[.6,.45],[-.95,-.7]])pine(x,z,1.15,'#4a7d4e');put(new THREE.SphereGeometry(.26,14,10),'#ff8f3f',-.75,1.55,-.9,0,0,0,true);box(1.1,.07,.05,'#f5f1e4',0,.28,.95);box(1.1,.07,.05,'#c8321f',0,.4,.95);for(const x of[-.5,.5])box(.06,.5,.06,'#f5f1e4',x,0,.95)},
+   zhiben(){ring(9,.36,(x,z)=>cyl(.03,.05,1,'#9a7a5c',-.35+x,0,-.35+z,5));cyl(.16,.26,1.05,'#8a6a4f',-.35,0,-.35);for(const[a,b]of[[0,0],[.5,.1],[-.45,.15],[.1,-.45],[0,.45]])ball(.42,'#3f8a4a',-.35+a,1.2,-.35+b,.55);house(.75,.35,.75,.5,.38,'#c99a6a','#445a52',-.2);pond(-.2,.75,.32,'#8fd3cf');for(let i=0;i<3;i++)ball(.07+.03*i,'#f7fbfb',-.2+i*.04,.22+i*.18,.75);tree(.8,-.65,.9)}
+  };
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,side:THREE.DoubleSide});
+  const glowM=new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#ffc65a',emissiveIntensity:0,roughness:.6});
+  const pos={},picks=[],walkers=[];
+  const deckC={北部:'#7fb069',中部:'#8fb56a',南部:'#a3bd62',東部:'#79b487'};
+  ISL.forEach((o,i)=>{
+    const top=.35+o.h/3200*3.1;ox=SP*Math.sqrt(3)*(o.q+o.r/2);oz=SP*1.5*o.r;oy=0;bag=[];
+    pos[o.id]=new THREE.Vector3(ox,top,oz);
+    put(new THREE.CylinderGeometry(HEX*1.04,HEX*1.1,.12,6),'#e9dcb6',0,.05,0);
+    const n=Math.max(1,Math.round(top/.42)),c=['#a98766','#957457','#b39472','#87694f'];
+    for(let k=0;k<n;k++){const h=(top-.16)/n;put(new THREE.CylinderGeometry(HEX*(.93+(k%2)*.02),HEX*(.94+(k%2)*.02),h,6),c[(k+i)%4],0,h*(k+.5),0)}
+    put(new THREE.CylinderGeometry(HEX*.97,HEX*.95,.18,6),deckC[o.reg],0,top-.09,0);
+    oy=top;seed=i*991+17;LM[o.id]();
+    const m=new THREE.Mesh(mergeGeometries(bag),mat);m.castShadow=m.receiveShadow=true;m.userData.id=o.id;S.add(m);picks.push(m);
+    m.geometry.computeBoundingBox();o.topY=m.geometry.boundingBox.max.y+.25;
+    if(!o.closed){const w=new THREE.Group(),a=(geo,col,y)=>{const q=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:.8}));q.position.y=y;w.add(q);return q};
+      a(new THREE.CapsuleGeometry(.065,.12,3,8),['#c8321f','#f2a71b','#2f6fb0','#f5f1e4'][i%4],.17);a(new THREE.SphereGeometry(.085,10,8),'#f2c9a5',.36);
+      a(new THREE.CylinderGeometry(.06,.14,.06,10),'#e8d9a8',.43);a(new THREE.BoxGeometry(.12,.15,.08),'#3f5d4a',.2).position.z=-.09;S.add(w);walkers.push({w,p:pos[o.id],a:i*1.7,s:i%2?.16:-.16})}
+  });
+  // 相鄰且高低差不大的島之間架木橋
+  ox=oy=oz=0;bag=[];
+  ISL.forEach((a,i)=>ISL.slice(i+1).forEach(b=>{
+    const dq=a.q-b.q,dr=a.r-b.r,A=pos[a.id],B=pos[b.id];
+    if((Math.abs(dq)+Math.abs(dr)+Math.abs(dq+dr))/2!==1||Math.abs(A.y-B.y)>.75)return;
+    const d=B.clone().sub(A);d.y=0;d.normalize();const p=A.clone().addScaledVector(d,1.6),q=B.clone().addScaledVector(d,-1.6),ry=Math.atan2(-d.z,d.x);
+    for(let k=0;k<=8;k++){const t=k/8,v=p.clone().lerp(q,t);box(.085,.04,.4,'#c08a58',v.x,v.y-Math.sin(t*3.14)*.06,v.z,ry);if(k%4===0)for(const s of[-.19,.19])box(.03,.24,.03,'#8a5a3a',v.x+Math.sin(ry)*s,v.y,v.z+Math.cos(ry)*s)}
+  }));
+  if(bag.length){const m=new THREE.Mesh(mergeGeometries(bag),mat);m.castShadow=m.receiveShadow=true;S.add(m)}
+  if(glow.length)S.add(new THREE.Mesh(mergeGeometries(glow),glowM));
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(HEX*.97,.07,6,6),new THREE.MeshBasicMaterial({color:'#e2432c'}));halo.rotation.set(-Math.PI/2,0,Math.PI/2);halo.visible=false;S.add(halo);
+
+  /* 標籤 */
+  const tags=ISL.map(o=>{const b=document.createElement('button');b.className='lb';b.dataset.id=o.id;b.textContent=o.nm;b.onclick=()=>pick(o.id);b.tabIndex=-1;$('#labels').append(b);return{b,v:new THREE.Vector3(pos[o.id].x,o.topY,pos[o.id].z)}});
+
+  /* 鏡頭 */
+  let W=1,H=1,fly=null;
+  function overview(){ // 反覆投影，把所有島收進標題與按鈕之間
+    const c=cam.clone(),T=new THREE.Vector3(1.5,0,1.6),dir=new THREE.Vector3(0,.86,.52).normalize(),u=new THREE.Vector3();let D=60;
+    const x0=-1+40/W,x1=1-40/W,y1=1-(W>620?60:110)/H,y0=-1+(W>620?110:150)/H;
+    for(let i=0;i<14;i++){
+      c.position.copy(T).addScaledVector(dir,D);c.lookAt(T);c.updateMatrixWorld();
+      let a=9,b=-9,d=9,e=-9;
+      for(const o of ISL)for(const[dx,y,dz]of[[-2.1,0,0],[2.1,0,0],[0,0,2.2],[0,o.topY,0]]){u.set(pos[o.id].x+dx,y,pos[o.id].z+dz).project(c);a=Math.min(a,u.x);b=Math.max(b,u.x);d=Math.min(d,u.y);e=Math.max(e,u.y)}
+      const h=D*Math.tan(cam.fov*Math.PI/360);
+      T.x+=((a+b)/2-(x0+x1)/2)*h*W/H;T.z-=((d+e)/2-(y0+y1)/2)*h/.86;
+      D*=1+(Math.max((b-a)/(x1-x0),(e-d)/(y1-y0))-1)*.8}
+    return{p:T.clone().addScaledVector(dir,D),t:T}}
+  function go(p,t){if(calm){cam.position.copy(p);ctl.target.copy(t);fly=null}else fly={p0:cam.position.clone(),t0:ctl.target.clone(),p,t,k:0}}
+  function focus(id){
+    halo.visible=!!id;if(!id){const v=overview();return go(v.p,v.t)}
+    const P=pos[id];halo.position.set(P.x,P.y+.03,P.z);
+    const t=P.clone();t.y+=.6;const wide=W>620;
+    if(wide)t.x-=1.6;
+    // 南側鄰島較高時把鏡頭抬高，避免擋住
+    const up=Math.max(0,...ISL.map(o=>{const a=pos[o.id];return a.z>P.z+.5&&a.z<P.z+8&&Math.abs(a.x-P.x)<4.2?a.y-P.y:0}));
+    go(t.clone().add(new THREE.Vector3(.8,(wide?6.4:9)+up*1.9,(wide?10:12)-up*2)),t)}
+  function size(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(!sel){const v=overview();cam.position.copy(v.p);ctl.target.copy(v.t)}}
+  document.fonts?.ready.then(()=>tags.forEach(t=>t.w=0));
+  const ro=new ResizeObserver(size);ro.observe(stage);size();
+  ctl.addEventListener('start',()=>{fly=null});
+
+  /* 點選 */
+  const ray=new THREE.Raycaster();let dn=null;
+  const hit=e=>{const r=R.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);return ray.intersectObjects(picks)[0]?.object.userData.id};
+  R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
+  R.domElement.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6){const id=hit(e);if(id)pick(id)}dn=null});
+
+  /* 時段 */
+  let cur=null,goal=null;const foam=new THREE.Color('#b9efe0');
+  const parse=k=>{const t=TIMES[k];return{top:new THREE.Color(t.top),hor:new THREE.Color(t.hor),sea:new THREE.Color(t.sea),sun:new THREE.Color(t.sun),pos:new THREE.Vector3(...t.pos),si:t.si,hi:t.hi,glow:t.glow}};
+  function apply(){sky.a.value.copy(cur.top);sky.b.value.copy(cur.hor);S.fog.color.copy(cur.hor);seaM.color.copy(cur.sea);for(const m of reef)m.color.copy(cur.sea).lerp(foam,cur.hi/3);sun.color.copy(cur.sun);sun.position.copy(cur.pos).add(sun.target.position);sun.intensity=cur.si;hemi.intensity=cur.hi;glowM.emissiveIntensity=cur.glow*2.2;R.shadowMap.needsUpdate=true}
+  function time(k){goal=parse(k);if(!cur||calm){cur=parse(k);goal=null;apply()}}
+  sun.target.position.set(1.5,0,1.6);time(tod);
+
+  const v=new THREE.Vector3();let last=performance.now(),tt=0;
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!calm){tt+=dt;fallTex.offset.y=tt*.7%1}
+    for(const o of walkers){const a=o.a+tt*o.s;o.w.position.set(o.p.x+Math.cos(a)*1.5,o.p.y+Math.abs(Math.sin(tt*5+o.a))*.03*(calm?0:1),o.p.z+Math.sin(a)*1.5);o.w.rotation.y=-a+(o.s>0?0:Math.PI)}
+    if(goal){const k=1-Math.exp(-dt*4);for(const c of['top','hor','sea','sun','pos'])cur[c].lerp(goal[c],k);for(const c of['si','hi','glow'])cur[c]+=(goal[c]-cur[c])*k;if(cur.pos.distanceTo(goal.pos)<.05&&Math.abs(cur.glow-goal.glow)<.01){cur=goal;goal=null}apply()}
+    if(fly){fly.k=Math.min(1,fly.k+dt/1.3);const e=fly.k<.5?4*fly.k**3:1-((2-2*fly.k)**3)/2;cam.position.lerpVectors(fly.p0,fly.p,e);ctl.target.lerpVectors(fly.t0,fly.t,e);if(fly.k===1)fly=null}
+    ctl.update();cam.updateMatrixWorld();
+    // 標籤避讓：選中的優先，其次離鏡頭近的；放不下的先隱藏，放大後會出現
+    for(const t of tags){v.copy(t.v).project(cam);t.x=(v.x+1)*W/2;t.y=(1-v.y)*H/2;t.z=v.z;t.w=t.w||t.b.offsetWidth;t.off=v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05}
+    const used=[];
+    for(const t of [...tags].sort((a,b)=>(b.b.dataset.id===sel)-(a.b.dataset.id===sel)||a.z-b.z)){
+      const clash=t.off||used.some(u=>Math.abs(u.x-t.x)<(u.w+t.w)/2-4&&Math.abs(u.y-t.y)<19);
+      t.b.style.visibility=clash?'hidden':'visible';if(clash)continue;used.push(t);
+      t.b.style.transform=`translate(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px) translate(-50%,-100%)`}
+    R.render(S,cam)}
+  R.setAnimationLoop(frame);
+  return{focus,time,stats:()=>R.info.render,count:picks.length};
+}
+</script>
+</body>
+</html>
